@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyShop | <%= username %>'s Dashboard</title>
+    <%- include('layouts/sellerStyles') %>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="s-nav">
+    <a href="/seller/dashboard" class="s-nav-logo"><span>EASY</span>SHOP</a>
+    <div class="s-nav-right">
+        <div class="s-nav-bell" onclick="this.querySelector('.notif-drop').classList.toggle('show')">
+            🔔
+            <% if (typeof notifications!=='undefined' && notifications.length>0) { %><div class="dot"></div><% } %>
+            <div class="notif-drop" onclick="event.stopPropagation()">
+                <h4>Alerts</h4>
+                <% if (!notifications || notifications.length===0) { %>
+                    <div style="font-size:0.82rem;color:var(--text3);padding:8px 0">All good! No alerts.</div>
+                <% } else { notifications.forEach(n => { %>
+                    <div class="notif-item <%= n.type === 'danger' ? 'danger' : 'warn' %>"><%= n.msg %></div>
+                <% }) } %>
+            </div>
+        </div>
+        <a href="/seller/profile" class="s-user-chip">
+            <div class="s-avatar"><%= username.charAt(0).toUpperCase() %></div>
+            <%= username %>
+        </a>
+        <div class="s-hamburger" onclick="this.querySelector('.s-menu').classList.toggle('show')">
+            ☰
+            <div class="s-menu" onclick="event.stopPropagation()">
+                <a href="/seller/profile">👤 Profile</a>
+                <a href="/seller/orders">📦 Orders</a>
+                <button onclick="toggleTheme()">🌗 Light/Dark Mode</button>
+                <button class="danger" onclick="logout()">🚪 Sign Out</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="s-container">
+    <!-- HEADER -->
+    <div class="s-page-header">
+        <div class="s-page-title">
+            <h2>Dashboard ⚡</h2>
+            <p>Welcome back, <strong><%= username %></strong></p>
+        </div>
+        <button class="btn btn-primary" onclick="openModal()">+ Add Product</button>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+        <div class="stat-card purple"><div class="stat-label">Total Products</div><div class="stat-value purple"><%= products.length %></div></div>
+        <div class="stat-card blue"><div class="stat-label">Total Stock</div><div class="stat-value blue"><%= products.reduce((a,p)=>a+p.stock,0) %></div></div>
+        <div class="stat-card green"><div class="stat-label">Catalogue Value</div><div class="stat-value green">₹<%= products.reduce((a,p)=>a+(p.price*p.stock),0).toLocaleString('en-IN') %></div></div>
+        <div class="stat-card red"><div class="stat-label">Low Stock Alerts</div><div class="stat-value red"><%= products.filter(p=>p.stock<=(p.lowStockThreshold||5)).length %></div></div>
+        <div class="stat-card yellow" style="position:relative;overflow:hidden;border-radius:14px;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+                <div class="stat-label">Shop Invite Code</div>
+                <div class="stat-value yellow" id="inviteCodeDisplay" style="font-family:'Courier New',monospace;letter-spacing:1px;font-size:1.38rem;line-height:1.2"><%= inviteCode %></div>
+            </div>
+            <div style="display:flex;gap:4px;margin-top:6px;width:100%">
+                <button class="btn btn-primary btn-sm" onclick="copyInviteCode()" style="padding:4px 6px;font-size:0.65rem;flex:1;border-radius:4px;justify-content:center" title="Copy Code">📋 Copy</button>
+                <button class="btn btn-success btn-sm" onclick="shareWhatsApp()" style="padding:4px 6px;font-size:0.65rem;flex:1;border-radius:4px;justify-content:center" title="Share WhatsApp">💬 WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('inventory',this)">📦 Inventory (<%= products.length %>)</button>
+        <button class="tab-btn" onclick="switchTab('orders',this)">🛒 Orders (<%= orders.length %>)</button>
+        <button class="tab-btn" onclick="switchTab('customers',this)">👥 Customers (<%= customers.length %>)</button>
+    </div>
+
+    <!-- TAB: INVENTORY -->
+    <div class="tab-section active" id="section-inventory">
+        <div class="search-bar">
+            <input type="text" class="search-input" id="searchInput" placeholder="🔍 Search products..." oninput="filterProducts()">
+            <select class="filter-select" id="categoryFilter" onchange="filterProducts()">
+                <option value="">All Categories</option>
+                <option>Grocery</option><option>Spices</option><option>Dairy</option><option>Instant Food</option>
+                <option>Snacks</option><option>Beverages</option><option>TeaCoffee</option><option>Chocolates</option>
+                <option>PersonalCare</option><option>Cleaning</option><option>Pharma</option><option>Stationery</option>
+                <option>Electronics</option><option>Clothing</option><option>Other</option>
+            </select>
+            <select class="filter-select" id="sortSelect" onchange="filterProducts()">
+                <option value="">Sort By</option>
+                <option value="price-asc">Price ↑</option><option value="price-desc">Price ↓</option>
+                <option value="stock-asc">Stock ↑</option><option value="stock-desc">Stock ↓</option>
+                <option value="name-asc">Name A-Z</option>
+            </select>
+        </div>
+        <div class="prod-grid" id="productGrid">
+            <% products.forEach(p => { %>
+            <div class="prod-card" data-name="<%= p.name.toLowerCase() %>" data-cat="<%= p.category %>" data-price="<%= p.price %>" data-stock="<%= p.stock %>" data-idx="<%= products.indexOf(p) %>" onclick="viewProduct(this.dataset.idx)">
+                <div class="prod-actions">
+                    <button class="btn-icon" onclick="event.stopPropagation(); openEditModal(this.closest('.prod-card').dataset.idx)" title="Edit">✎</button>
+                    <button class="btn-icon" onclick="event.stopPropagation(); deleteItem('<%= p.id %>')" title="Delete" style="color:var(--danger)">🗑</button>
+                </div>
+                <% if(p.image) { %>
+                    <img class="prod-img" src="<%= p.image.startsWith('/') ? p.image : '/images/' + p.image %>" alt="<%= p.name %>" loading="lazy">
+                <% } else { %>
+                    <div class="prod-img" style="display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--text3)">📦</div>
+                <% } %>
+                <div class="prod-body">
+                    <span class="prod-cat"><%= p.category %></span>
+                    <div class="prod-name"><%= p.name %></div>
+                    <div class="prod-price">₹<%= p.price.toLocaleString('en-IN') %></div>
+                    <div class="prod-stock">
+                        <span class="stock-badge <%= p.stock === 0 ? 'stock-out' : p.stock <= (p.lowStockThreshold||5) ? 'stock-low' : 'stock-ok' %>">
+                            <%= p.stock === 0 ? 'Out of Stock' : ' Stock: '+p.stock  %>
+                        </span>
+                        <div class="prod-sell">
+                            <input type="number" min="1" max="<%= p.stock %>" value="1" id="qty-<%= p.id %>" onclick="event.stopPropagation()">
+                            <button class="btn btn-success btn-sm" onclick="event.stopPropagation(); handleSale('<%= p.id %>')">Sell</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% }) %>
+        </div>
+        <% if(products.length === 0) { %>
+        <div class="empty-state"><div class="icon">📦</div><h3>No products yet</h3><p>Add your first product to get started!</p></div>
+        <% } %>
+    </div>
+
+    <!-- TAB: ORDERS -->
+    <div class="tab-section" id="section-orders">
+        <% if(orders.length > 0) { %>
+        <div class="s-table-wrap">
+            <table class="s-table">
+                <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+                <tbody>
+                <% orders.forEach(o => { %>
+                <tr>
+                    <td style="font-weight:700;font-family:monospace;color:var(--accent)">#<%= o._id.toString().slice(-6).toUpperCase() %></td>
+                    <td><div style="font-weight:600"><%= o.customerId ? o.customerId.name : 'Unknown' %></div><div style="font-size:0.7rem;color:var(--text3)">📱 <%= o.customerId ? (o.customerId.phone||'—') : '' %></div></td>
+                    <td><% o.items.forEach(i => { %><span class="badge" style="background:var(--bg-elevated);color:var(--text2);margin:1px;font-size:0.65rem"><%= i.productName %> ×<%= i.quantity %></span><% }) %></td>
+                    <td style="font-weight:800;color:var(--accent2)">₹<%= o.totalAmount %></td>
+                    <td><span class="badge badge-<%= o.status %>"><%= o.status %></span></td>
+                    <td style="font-size:0.75rem;color:var(--text3)"><%= new Date(o.createdAt).toLocaleDateString() %></td>
+                    <td>
+                        <form action="/seller/orders/<%= o._id %>/status" method="POST" style="display:flex;gap:4px">
+                            <select name="status" class="status-select">
+                                <option value="pending" <%= o.status==='pending'?'selected':'' %>>⏳ Pending</option>
+                                <option value="confirmed" <%= o.status==='confirmed'?'selected':'' %>>✅ Confirmed</option>
+                                <option value="ready" <%= o.status==='ready'?'selected':'' %>>📦 Ready</option>
+                                <option value="delivered" <%= o.status==='delivered'?'selected':'' %>>🚀 Delivered</option>
+                                <option value="cancelled" <%= o.status==='cancelled'?'selected':'' %>>❌ Cancelled</option>
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-sm">✓</button>
+                        </form>
+                    </td>
+                </tr>
+                <% }) %>
+                </tbody>
+            </table>
+        </div>
+        <% } else { %>
+        <div class="empty-state"><div class="icon">📭</div><h3>No orders yet</h3><p>Share your invite code to get customers!</p></div>
+        <% } %>
+    </div>
+
+    <!-- TAB: CUSTOMERS -->
+    <div class="tab-section" id="section-customers">
+        <div class="search-bar"><input type="text" class="search-input" id="customerSearch" placeholder="🔍 Search customers..." oninput="filterCustomers()"></div>
+        <% if(customers.length > 0) { %>
+        <div class="s-table-wrap">
+            <table class="s-table">
+                <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Orders</th><th>Revenue</th></tr></thead>
+                <tbody id="customerBody">
+                <% customers.forEach(c => { %>
+                <tr data-name="<%= c.name.toLowerCase() %>">
+                    <td style="font-weight:700"><%= c.name %></td>
+                    <td style="color:var(--text2)"><%= c.email %></td>
+                    <td style="color:var(--text2)"><%= c.phone || '—' %></td>
+                    <td style="font-size:0.78rem;color:var(--text3)"><%= new Date(c.createdAt).toLocaleDateString() %></td>
+                    <td><span class="badge" style="background:var(--accent-soft);color:var(--accent)"><%= c.totalOrders %></span></td>
+                    <td style="font-weight:700;color:var(--success)">₹<%= c.totalRevenue.toLocaleString() %></td>
+                </tr>
+                <% }) %>
+                </tbody>
+            </table>
+        </div>
+        <% } else { %>
+        <div class="empty-state"><div class="icon">👥</div><h3>No customers yet</h3><p>Share your invite code to attract customers!</p></div>
+        <% } %>
+    </div>
+</div>
+
+<!-- ADD/EDIT PRODUCT MODAL -->
+<div class="modal-overlay" id="productModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="modalTitle">New Product</h3>
+            <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <form id="productForm" enctype="multipart/form-data">
+                <input type="hidden" id="editId">
+                <div class="form-group"><label>Product Name</label><input class="form-control" id="pName" required placeholder="e.g. Organic Honey"></div>
+                <div class="form-group"><label>Category</label>
+                    <select class="form-control" id="pCategory">
+                        <option>Grocery</option><option>Spices</option><option>Dairy</option><option>Instant Food</option>
+                        <option>Snacks</option><option>Beverages</option><option>TeaCoffee</option><option>Chocolates</option>
+                        <option>PersonalCare</option><option>Cleaning</option><option>Pharma</option><option>Stationery</option>
+                        <option>Electronics</option><option>Clothing</option><option>Other</option>
+                    </select>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                    <div class="form-group"><label>Price (₹)</label><input class="form-control" type="number" id="pPrice" min="0" required></div>
+                    <div class="form-group"><label>Stock</label><input class="form-control" type="number" id="pStock" min="0" required></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                    <div class="form-group"><label>Low Stock Alert</label><input class="form-control" type="number" id="pThreshold" min="0" value="5"></div>
+                    <div class="form-group"><label>Expiry Date</label><input class="form-control" type="date" id="pExpiry"></div>
+                </div>
+                <div class="form-group"><label>Description</label><textarea class="form-control" id="pDesc" rows="2" placeholder="Optional description"></textarea></div>
+                <div class="form-group"><label>Product Image</label><input class="form-control" type="file" id="pImage" accept="image/*"></div>
+                <div class="form-group">
+                    <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:8px" onclick="aiScan()">🤖 AI Scan Image</button>
+                    <button type="submit" class="btn btn-primary" style="width:100%" id="submitBtn">Add Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- VIEW PRODUCT MODAL -->
+<div class="modal-overlay" id="viewModal">
+    <div class="modal">
+        <div class="modal-header"><h3 id="viewTitle">Product Details</h3><button class="close-btn" onclick="document.getElementById('viewModal').classList.remove('active')">✕</button></div>
+        <div class="modal-body" id="viewBody"></div>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+// PRODUCTS DATA (safe JSON injection)
+const _products = <%- JSON.stringify(products) %>;
+
+// TAB SWITCHING
+function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('section-' + tab).classList.add('active');
+}
+
+// INVITE CODE
+function copyInviteCode() {
+    navigator.clipboard.writeText(document.getElementById('inviteCodeDisplay').textContent.trim());
+    showToast('Code copied!', 'success');
+}
+function shareWhatsApp() {
+    const code = document.getElementById('inviteCodeDisplay').textContent.trim();
+    window.open(`https://wa.me/?text=${encodeURIComponent(`Join my shop on EasyShop! Code: ${code}\n${location.origin}`)}`, '_blank');
+}
+
+
+// PRODUCT FILTER
+function filterProducts() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const cat = document.getElementById('categoryFilter').value;
+    const sort = document.getElementById('sortSelect').value;
+    let cards = [...document.querySelectorAll('.prod-card')];
+    cards.forEach(c => {
+        const nameMatch = c.dataset.name.includes(q);
+        const catMatch = !cat || c.dataset.cat === cat;
+        c.style.display = nameMatch && catMatch ? '' : 'none';
+    });
+    if (sort) {
+        const grid = document.getElementById('productGrid');
+        const visible = cards.filter(c => c.style.display !== 'none');
+        visible.sort((a, b) => {
+            if (sort === 'price-asc') return a.dataset.price - b.dataset.price;
+            if (sort === 'price-desc') return b.dataset.price - a.dataset.price;
+            if (sort === 'stock-asc') return a.dataset.stock - b.dataset.stock;
+            if (sort === 'stock-desc') return b.dataset.stock - a.dataset.stock;
+            if (sort === 'name-asc') return a.dataset.name.localeCompare(b.dataset.name);
+            return 0;
+        });
+        visible.forEach(c => grid.appendChild(c));
+    }
+}
+
+// CUSTOMER SEARCH
+function filterCustomers() {
+    const q = document.getElementById('customerSearch').value.toLowerCase();
+    document.querySelectorAll('#customerBody tr').forEach(r => {
+        r.style.display = r.dataset.name.includes(q) ? '' : 'none';
+    });
+}
+
+// MODAL
+function openModal() { document.getElementById('productModal').classList.add('active'); document.getElementById('modalTitle').textContent = 'New Product'; document.getElementById('submitBtn').textContent = 'Add Product'; document.getElementById('editId').value = ''; document.getElementById('productForm').reset(); }
+function closeModal() { document.getElementById('productModal').classList.remove('active'); }
+function openEditModal(idx) {
+    const p = _products[idx];
+    openModal();
+    document.getElementById('modalTitle').textContent = 'Edit Product';
+    document.getElementById('submitBtn').textContent = 'Update';
+    document.getElementById('editId').value = p.id || p._id;
+    document.getElementById('pName').value = p.name;
+    document.getElementById('pCategory').value = p.category;
+    document.getElementById('pPrice').value = p.price;
+    document.getElementById('pStock').value = p.stock;
+    document.getElementById('pThreshold').value = p.lowStockThreshold || 5;
+    document.getElementById('pDesc').value = p.description || '';
+    if (p.expiryDate) document.getElementById('pExpiry').value = new Date(p.expiryDate).toISOString().split('T')[0];
+}
+function viewProduct(idx) {
+    const p = _products[idx];
+    document.getElementById('viewTitle').textContent = p.name;
+    document.getElementById('viewBody').innerHTML = `
+        ${p.image ? `<img src="${p.image.startsWith('/') ? p.image : '/images/' + p.image}" style="width:100%;border-radius:8px;margin-bottom:14px">` : ''}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div><div class="stat-label">Price</div><div style="font-size:1.2rem;font-weight:800;color:var(--accent2)">₹${p.price.toLocaleString('en-IN')}</div></div>
+            <div><div class="stat-label">Stock</div><div style="font-size:1.2rem;font-weight:800">${p.stock}</div></div>
+            <div><div class="stat-label">Category</div><div style="font-weight:600">${p.category}</div></div>
+            <div><div class="stat-label">Sold</div><div style="font-weight:600">${p.sold||0}</div></div>
+        </div>
+        ${p.description ? `<div style="margin-top:12px;color:var(--text2);font-size:0.85rem">${p.description}</div>` : ''}
+    `;
+    document.getElementById('viewModal').classList.add('active');
+}
+
+// AI SCAN
+async function aiScan() {
+    const file = document.getElementById('pImage').files[0];
+    if (!file) return showToast('Upload an image first', 'error');
+    const fd = new FormData(); fd.append('image', file);
+    showToast('Analyzing with AI...', 'success');
+    const res = await fetch('/seller/analyze-image', { method: 'POST', body: fd });
+    const d = await res.json();
+    if (res.ok) {
+        if (d.name) document.getElementById('pName').value = d.name;
+        if (d.category) document.getElementById('pCategory').value = d.category;
+        if (d.price) document.getElementById('pPrice').value = d.price;
+        if (d.description) document.getElementById('pDesc').value = d.description;
+        showToast('AI filled product details!', 'success');
+    } else showToast('AI scan failed', 'error');
+}
+
+// FORM SUBMIT
+document.getElementById('productForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData();
+    fd.append('name', document.getElementById('pName').value);
+    fd.append('category', document.getElementById('pCategory').value);
+    fd.append('price', document.getElementById('pPrice').value);
+    fd.append('stock', document.getElementById('pStock').value);
+    fd.append('lowStockThreshold', document.getElementById('pThreshold').value);
+    fd.append('description', document.getElementById('pDesc').value);
+    if (document.getElementById('pExpiry').value) fd.append('expiryDate', document.getElementById('pExpiry').value);
+    if (document.getElementById('pImage').files[0]) fd.append('image', document.getElementById('pImage').files[0]);
+    const editId = document.getElementById('editId').value;
+    try {
+        const res = editId
+            ? await fetch('/seller/products/' + editId, { method: 'PUT', body: fd })
+            : await fetch('/seller/add-product', { method: 'POST', body: fd });
+        if (res.ok) { showToast(editId ? 'Updated!' : 'Added!', 'success'); closeModal(); setTimeout(() => location.reload(), 700); }
+        else { const err = await res.json(); showToast(err.message || 'Failed', 'error'); }
+    } catch(e) { showToast('Error saving product', 'error'); }
+});
+
+// DELETE / SELL
+async function deleteItem(id) {
+    if (!confirm('Remove this product?')) return;
+    const res = await fetch('/seller/products/' + id, { method: 'DELETE' });
+    if (res.ok) { showToast('Removed!', 'success'); setTimeout(() => location.reload(), 700); }
+    else showToast('Failed', 'error');
+}
+async function handleSale(id) {
+    const qty = parseInt(document.getElementById('qty-' + id).value) || 1;
+    const res = await fetch('/seller/products/' + id + '/sell', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ qty }) });
+    if (res.ok) { showToast('Sale recorded!', 'success'); setTimeout(() => location.reload(), 700); }
+    else { const d = await res.json(); showToast(d.message || 'Failed', 'error'); }
+}
+
+// UTILS
+function showToast(msg, type) { const t = document.getElementById('toast'); t.textContent = msg; t.className = 'show ' + type; setTimeout(() => t.className = '', 3000); }
+async function logout() { localStorage.removeItem('jwtToken'); await fetch('/seller/logout', { method: 'POST' }); window.location.href = '/seller/login'; }
+
+// Close dropdowns on outside click
+window.addEventListener('click', e => {
+    if (!e.target.closest('.s-hamburger')) document.querySelectorAll('.s-menu').forEach(m => m.classList.remove('show'));
+    if (!e.target.closest('.s-nav-bell')) document.querySelectorAll('.notif-drop').forEach(d => d.classList.remove('show'));
+    if (e.target.classList.contains('modal-overlay')) e.target.classList.remove('active');
+});
+
+// SOCKET.IO
+const socket = io();
+socket.emit('joinShopRoom', '<%= shopId %>');
+socket.on('newOrder', () => {
+    showToast('🛒 New order received!', 'success');
+    try { const ctx = new AudioContext(); const o = ctx.createOscillator(); o.frequency.value = 880; o.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.3); } catch(e) {}
+    setTimeout(() => location.reload(), 3000);
+});
+</script>
+</body>
+</html>

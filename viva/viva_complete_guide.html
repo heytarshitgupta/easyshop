@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyShop — Complete Viva Guide</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #e0e7ff;
+            --text-dark: #1f2937;
+            --text-light: #4b5563;
+            --bg-body: #f9fafb;
+            --bg-surface: #ffffff;
+            --border: #e5e7eb;
+            --code-bg: #1e1e1e;
+            --code-text: #d4d4d4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.25rem;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: var(--primary);
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: var(--text-light);
+        }
+
+        .highlight-box {
+            background-color: var(--primary-light);
+            border-left: 4px solid var(--primary);
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+
+        .highlight-box p {
+            margin: 0;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        pre {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+        }
+
+        code {
+            background-color: #f3f4f6;
+            color: #ef4444;
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+        }
+
+        pre code {
+            background-color: transparent;
+            color: inherit;
+            padding: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+            background-color: var(--bg-surface);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: #f3f4f6;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        ul, ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.5rem;
+            color: var(--text-light);
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-links {
+            background: var(--bg-surface);
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .nav-links ul {
+            list-style: none;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 0;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+
+        hr {
+            border: 0;
+            height: 1px;
+            background: var(--border);
+            margin: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🎓 EasyShop — Complete Viva Guide</h1>
+    <div class="highlight-box">
+        <p>Har question ka pehle theory, phir <strong>tumhare project ka exact code</strong> se example.</p>
+    </div>
+
+    <div class="nav-links">
+        <h2>📌 TABLE OF CONTENTS</h2>
+        <ul>
+            <li><a href="#mvc">1. MVC Pattern — Full Theory + Flow</a></li>
+            <li><a href="#terms">2. What is a Module, Service, Controller, Router, API</a></li>
+            <li><a href="#endpoint">3. What is an Endpoint</a></li>
+            <li><a href="#why-mvc">4. Why MVC is Important</a></li>
+            <li><a href="#update-user">5. Update User API — Full Explanation</a></li>
+            <li><a href="#jwt-payload">6. Payload & Signature in JWT</a></li>
+            <li><a href="#jwt-full">7. JWT — Full Process</a></li>
+            <li><a href="#bcrypt">8. bcrypt — Why & How</a></li>
+            <li><a href="#apis-count">9. How Many APIs in Your Project</a></li>
+            <li><a href="#modules">10. Core Modules vs Node Modules</a></li>
+            <li><a href="#ejs-vs-jsx">11. EJS vs JSX — Why HTML/EJS used</a></li>
+            <li><a href="#mvc-parts">12. What is in Model / View / Controller</a></li>
+            <li><a href="#logic-in-router">13. Why Logic Should NOT be in Router</a></li>
+        </ul>
+    </div>
+
+    <h2 id="mvc">1. 🏗️ MVC Pattern — Full Theory + Flow</h2>
+    <h3>Theory</h3>
+    <p>MVC = <strong>Model → View → Controller</strong></p>
+    <p>It is a <strong>design pattern</strong> — ek tarika jo batata hai ki code kaise organize karo.</p>
+    <pre>
+REQUEST → Router → Controller → Service → Model → DB
+                                                    ↓
+RESPONSE ← View ← Controller ←──────────── Data ←──
+    </pre>
+
+    <h3>EasyShop Flow — Complete Journey (Signup → Login → Dashboard)</h3>
+    <p>Yeh ek complete flow hai jab naya user aata hai:</p>
+
+    <p><strong>Step 1: User Signup Karta Hai</strong></p>
+    <ol>
+        <li>Browser → POST <code>/register</code> (form submit hota hai)</li>
+        <li><code>authRoutes.js</code> → <code>router.post('/register', validateRegistration, authController.register)</code></li>
+        <li><code>authController.js</code> → <code>register()</code> function chalta hai</li>
+        <li><code>auth.js</code> (Service) → <code>registerUser(username, email, password)</code> call hota hai</li>
+        <li><code>bcrypt.hash()</code> chalta hai password secure karne ke liye</li>
+        <li><code>User.js</code> (Model) → MongoDB mein naya user save hota hai (<code>newUser.save()</code>)</li>
+        <li>Controller → <code>res.status(201).json(...)</code> success message bhejta hai</li>
+    </ol>
+
+    <p><strong>Step 2: User Login Karta Hai</strong></p>
+    <ol>
+        <li>Browser → POST <code>/login</code></li>
+        <li><code>authRoutes.js</code> → <code>router.post('/login', authController.login)</code></li>
+        <li><code>authController.js</code> → <code>login()</code> chalta hai</li>
+        <li><code>auth.js</code> (Service) → <code>loginUser()</code> call hota hai jo DB se user check karta hai aur <code>bcrypt.compare()</code> se password verify karta hai</li>
+        <li>Controller → <code>req.session.user = result.user</code> (Session set ho gaya, user logged in hai)</li>
+        <li>Controller → <code>jwt.sign()</code> se token generate karta hai (as payload)</li>
+        <li>Controller → <code>res.json()</code> success bhejta hai.</li>
+    </ol>
+
+    <p><strong>Step 3: User Dashboard Pe Jata Hai</strong></p>
+    <ol>
+        <li>Browser → GET <code>/dashboard</code></li>
+        <li><code>productRoutes.js</code> → <code>router.get('/dashboard', isAuthenticated, productController.getDashboard)</code></li>
+        <li><code>authMiddleware.js</code> (<code>isAuthenticated</code>) → Check karta hai <code>req.session.user</code> hai ya nahi (Agar nahi to login pe bhej dega)</li>
+        <li><code>productController.js</code> → <code>getDashboard()</code> function chalta hai</li>
+        <li><code>inventory.js</code> (Service) → <code>getProducts(req.session.user.id)</code> call karta hai</li>
+        <li><code>Product.js</code> (Model) → MongoDB se us specific user ke saare products laata hai</li>
+        <li>Controller → <code>res.render('dashboard', { products })</code> — Data ko EJS template mein bhejta hai</li>
+        <li>View (<code>dashboard.ejs</code>) → Server side pe HTML compile hoti hai</li>
+        <li>Browser → User ko apna Dashboard (HTML page) dikhta hai</li>
+    </ol>
+
+    <hr>
+
+    <h2 id="terms">2. 📚 Core Terms Explained</h2>
+    
+    <h3>🔷 Module</h3>
+    <p><strong>Theory:</strong> Module = ek independent JS file jisko <code>require()</code> se kisi bhi jagah use kar sakte ho.</p>
+    <p><strong>Tumhare project mein:</strong></p>
+    <pre><code class="language-js">// auth.js is a module
+module.exports = { registerUser, loginUser };
+
+// Use kiya authController.js mein
+const auth = require('../services/auth');</code></pre>
+
+    <h3>🔷 Service</h3>
+    <p><strong>Theory:</strong> Service = Business logic ka ghar. Controller sirf call karta hai, actual kaam service karta hai. Ye database se seedha baat karta hai.</p>
+    <p><strong>Tumhare project mein:</strong></p>
+    <p><code>src/services/auth.js</code> → User register karna, password hash karna, login verify karna</p>
+    <pre><code class="language-js">const registerUser = async (username, email, password) => {
+    const hashedPassword = await bcrypt.hash(password, 10); // bcrypt se hash
+    const newUser = new User({ username, email, password: hashedPassword });
+    await newUser.save(); // MongoDB mein save
+    return { success: true };
+};</code></pre>
+    <p><code>src/services/inventory.js</code> → Products fetch karna, save karna, update karna, delete karna</p>
+    <pre><code class="language-js">const getProducts = async (userId) => {
+    return await Product.find({ userId }); // Sirf us user ke products
+};</code></pre>
+
+    <h3>🔷 Controller</h3>
+    <p><strong>Theory:</strong> Controller = Traffic police. Request aata hai → controller decide karta hai kya karna hai → service ko call karta hai → response bhejta hai.</p>
+    <p><strong>Tumhare project mein:</strong></p>
+    <p><code>src/controllers/authController.js</code> → Login, Register, OTP flows handle karta hai<br>
+    <code>src/controllers/productController.js</code> → Products ka CRUD + Profile + AI Scan handle karta hai</p>
+    <pre><code class="language-js">// authController.js mein login function
+const login = async (req, res) => {
+    const { username, password } = req.body;        // Request se data lo
+    const result = await auth.loginUser(username, password); // Service ko call karo
+    if (result.success) {
+        req.session.user = result.user;              // Session set karo
+        res.json({ message: 'Login Successful!' }); // Response bhejo
+    }
+};</code></pre>
+
+    <h3>🔷 Router</h3>
+    <p><strong>Theory:</strong> Router = URL mapper. Batata hai ki kaunsa URL → kaunsa controller function.</p>
+    <p><strong>Tumhare project mein:</strong></p>
+    <pre><code class="language-js">// src/routes/authRoutes.js
+router.post('/login', authController.login);       // POST /login → login function
+router.post('/register', ..., authController.register); // POST /register → register
+
+// src/routes/productRoutes.js
+router.get('/dashboard', isAuthenticated, productController.getDashboard);
+router.put('/products/:id', isAuthenticated, upload.single('image'), productController.updateProduct);</code></pre>
+
+    <h3>🔷 API (Application Programming Interface)</h3>
+    <p><strong>Theory:</strong> API = Ek agreed-upon contract. Frontend aur backend ke beech baat karne ka tarika. Frontend request bhejta hai ek specific URL pe, backend data return karta hai (usually JSON mein).</p>
+    <p><strong>Tumhare project mein:</strong></p>
+    <pre>
+GET  /products         → Products ka JSON list milta hai
+POST /add-product      → Naya product add karo
+PUT  /products/:id     → Product update karo (ID se)
+DELETE /products/:id   → Product delete karo
+POST /login            → Login karo, JWT token milta hai
+    </pre>
+
+    <hr>
+
+    <h2 id="endpoint">3. 📍 What is an Endpoint</h2>
+    <p><strong>Theory:</strong> Endpoint = Ek specific URL + HTTP Method ka combination jisko API expose karta hai.</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Method</th>
+                <th>URL</th>
+                <th>Kya karta hai</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>GET</td><td>/dashboard</td><td>Dashboard page dikhao</td></tr>
+            <tr><td>POST</td><td>/login</td><td>Login karo</td></tr>
+            <tr><td>POST</td><td>/register</td><td>New user banao</td></tr>
+            <tr><td>PUT</td><td>/products/:id</td><td>Product update karo by ID</td></tr>
+            <tr><td>DELETE</td><td>/products/:id</td><td>Product delete karo by ID</td></tr>
+            <tr><td>POST</td><td>/add-product</td><td>Naya product add karo</td></tr>
+            <tr><td>GET</td><td>/products</td><td>All products JSON mein do</td></tr>
+            <tr><td>POST</td><td>/analyze-image</td><td>AI se image scan karo</td></tr>
+            <tr><td>POST</td><td>/profile/update</td><td>User profile update karo</td></tr>
+            <tr><td>POST</td><td>/forgot-password/reset</td><td>Password reset karo</td></tr>
+        </tbody>
+    </table>
+    <p><strong>Tumhara project total mein ~14 endpoints use karta hai.</strong></p>
+
+    <h3>🤔 Route vs Endpoint — Farak Kya Hai? (Important Viva Question)</h3>
+    <p>Yeh dono terms sunne mein same lagti hain, par inme ek technical farak hai:</p>
+    <ul>
+        <li><strong>Endpoint (Client View):</strong> Yeh aakhiri manzil ya URL + Method hai jo frontend/client dekhta hai. Frontend developer bolega: <em>"Main data bhejne ke liye <code>POST /register</code> endpoint use kar raha hoon."</em> Isko sirf URL <code>(/register)</code> aur Method <code>(POST)</code> se matlab hai.</li>
+        <li><strong>Route (Server View):</strong> Yeh server ka andar ka connection ya logic hai jo ek Endpoint ko ek Controller se jodta hai. Jab tum code mein <code>router.post('/register', authController.register)</code> likhte ho, toh us poore connection logic ko <strong>Route</strong> kehte hain.</li>
+    </ul>
+    <div class="highlight-box">
+        <p><strong>Simple words mein:</strong> Endpoint bahar walo ke liye darwaza hai (e.g., <code>POST /login</code>), aur Route andar ka vo naksha (code) hai jo batata hai ki us darwaze se andar aane ke baad kahan jaana hai.</p>
+    </div>
+
+    <hr>
+
+    <h2 id="why-mvc">4. ✅ Why MVC is Important</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Problem (without MVC)</th>
+                <th>Solution (with MVC)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Sab kuch ek file mein → confusing</td>
+                <td>Alag alag folders → clean</td>
+            </tr>
+            <tr>
+                <td>Bug dhundhna mushkil</td>
+                <td>Controller dekho, Service dekho — isolated</td>
+            </tr>
+            <tr>
+                <td>Code reuse nahi hota</td>
+                <td>Service ek baar likho, kai jagah use karo</td>
+            </tr>
+            <tr>
+                <td>Team mein kaam karna mushkil</td>
+                <td>Ek banda Model, ek Controller, ek View — parallel kaam</td>
+            </tr>
+            <tr>
+                <td>Testing karna mushkil</td>
+                <td>Service ko alag se test kar sakte ho</td>
+            </tr>
+        </tbody>
+    </table>
+    <p><strong>Real example in your project:</strong><br>
+    <code>inventory.js</code> (service) mein <code>updateProduct</code> likha ek baar → use kiya <code>updateProduct</code> AND <code>sellProduct</code> dono controllers mein. Code repeat nahi hua.</p>
+
+    <hr>
+
+    <h2 id="update-user">5. 🔄 Update User API — Full Explanation</h2>
+    <h3>Theory</h3>
+    <p>User ko update karne ke liye:</p>
+    <ol>
+        <li><strong>ID chahiye</strong> — kaun sa user update karna hai</li>
+        <li><strong>Payload chahiye</strong> — kya update karna hai (body mein)</li>
+        <li><strong>Authentication chahiye</strong> — sirf logged-in user apna khud ka data update kare</li>
+    </ol>
+
+    <h3>Tumhara Update User Flow (Profile Update)</h3>
+    <p><strong>Route</strong> (<code>productRoutes.js</code> line 25):</p>
+    <pre><code class="language-js">router.post('/profile/update', isAuthenticated, productController.updateProfile);</code></pre>
+    
+    <p><strong>Controller</strong> (<code>productController.js</code> line 72-91):</p>
+    <pre><code class="language-js">const updateProfile = async (req, res) => {
+    // ID kahan se aata hai? → req.session.user.id (session se, safe hai)
+    // Payload kahan hai? → req.body (form se data aata hai)
+    
+    const { businessCategory, otherCategory, gstNo, address, businessDescription } = req.body; // PAYLOAD
+    
+    await User.findByIdAndUpdate(req.session.user.id, { // ID se dhundha
+        businessCategory,
+        gstNo,
+        address,
+        businessDescription
+    });
+    
+    res.redirect('/profile'); // Done
+};</code></pre>
+
+    <div class="highlight-box">
+        <p><strong>Viva Answer:</strong> "User update karne ke liye hum <code>User.findByIdAndUpdate()</code> use karte hain. ID session se aata hai — <code>req.session.user.id</code>. Payload <code>req.body</code> mein hota hai (form se bheja hua data). <code>isAuthenticated</code> middleware ensure karta hai ki sirf logged-in user hi yeh API call kar sake."</p>
+    </div>
+
+    <hr>
+
+    <h2 id="jwt-payload">6. 🔐 JWT — Payload & Signature</h2>
+    <h3>JWT Structure</h3>
+    <p>JWT token 3 parts ka hota hai, <code>.</code> se alag:</p>
+    <pre>
+eyJhbGciOiJIUzI1NiJ9  .  eyJpZCI6IjEyMyJ9  .  SflKxwRJSMeKKF2QT4
+      HEADER                  PAYLOAD             SIGNATURE
+    </pre>
+
+    <h3>Payload</h3>
+    <p>Payload = Wo data jo token ke andar store hota hai.</p>
+    <p><strong>Tumhare project mein</strong> (<code>authController.js</code> line 48-52):</p>
+    <pre><code class="language-js">const token = jwt.sign(
+    { id: result.user.id, username: result.user.username }, // ← YE HAI PAYLOAD
+    JWT_SECRET,                                              // ← YE HAI SECRET
+    { expiresIn: '1d' }                                     // ← Options
+);</code></pre>
+    <p>Payload mein <code>id</code> aur <code>username</code> store kiya. <strong>Kabhi bhi password payload mein mat daalo!</strong></p>
+
+    <h3>Signature</h3>
+    <p>Signature = Token ki guarantee. Server apne secret key se sign karta hai. Koi tamper kare to signature mismatch ho jayega.</p>
+    <pre>SIGNATURE = HMAC_SHA256(base64(header) + "." + base64(payload), SECRET_KEY)</pre>
+
+    <hr>
+
+    <h2 id="jwt-full">7. 🔑 JWT — Full Process: Token Generation to Connecting</h2>
+    <h3>Step-by-Step Flow</h3>
+    <pre>
+STEP 1: User Login karta hai
+  → POST /login → { username: "tarshit", password: "abc123" }
+
+STEP 2: Server verify karta hai (bcrypt se password match)
+  → auth.loginUser() in services/auth.js
+
+STEP 3: JWT Token generate hota hai
+  → jwt.sign({ id, username }, JWT_SECRET, { expiresIn: '1d' })
+  → Token: "eyJhbGci...SflKxwRJ"
+
+STEP 4: Token client ko milta hai
+  → res.json({ message: 'Login Successful!', token })
+  → Client localStorage mein save kar leta hai
+
+STEP 5: Next request pe client token bhejta hai
+  → Header mein: Authorization: Bearer eyJhbGci...
+
+STEP 6: Server verify karta hai
+  → jwt.verify(token, JWT_SECRET) → decoded { id, username }
+
+STEP 7: Agar valid → request aage badhti hai
+  → Controller chalta hai
+    </pre>
+
+    <h3>Tumhare Project Mein Token Kahan Jaata Hai?</h3>
+    <p><strong>Token generate hota hai</strong> <code>authController.js</code> mein:</p>
+    <pre><code class="language-js">const token = jwt.sign(
+    { id: result.user.id, username: result.user.username },
+    JWT_SECRET,
+    { expiresIn: '1d' }
+);
+res.json({ ..., token }); // Client ko milta hai</code></pre>
+    <div class="highlight-box">
+        <p><strong>Note:</strong> Tumhara project primarily <strong>Session-based auth</strong> use karta hai. JWT token bhi generate hota hai aur response mein bheja jaata hai (client localStorage mein store kar sakta hai), lekin routes <code>isAuthenticated</code> middleware use karte hain jo <strong>session check</strong> karta hai — JWT nahi.</p>
+    </div>
+
+    <hr>
+
+    <h2 id="bcrypt">8. 🔒 bcrypt — Why & How</h2>
+    <h3>Why bcrypt?</h3>
+    <p>Password database mein plaintext store karna BAHUT dangerous hai. Agar DB hack ho to sab passwords expose.</p>
+    <p>bcrypt ek <strong>one-way hashing algorithm</strong> hai:</p>
+    <ul>
+        <li>Same password → same hash (deterministic)</li>
+        <li>Hash se original password reverse nahi kar sakte</li>
+        <li>Salt automatically add hota hai (every hash unique)</li>
+    </ul>
+
+    <h3>How bcrypt Works — Tumhare Project Mein</h3>
+    <p><strong>Password hash karna</strong> (<code>services/auth.js</code> line 9):</p>
+    <pre><code class="language-js">const hashedPassword = await bcrypt.hash(password, 10);
+// "10" = salt rounds (kitni baar hash karo — security vs speed tradeoff)
+// Output: "$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LLJAq4BuGg."</code></pre>
+
+    <p><strong>Password verify karna</strong> (<code>services/auth.js</code> line 23):</p>
+    <pre><code class="language-js">const isMatch = await bcrypt.compare(password, user.password);
+// Compare karta hai plain text ko stored hash se
+// Returns: true or false</code></pre>
+
+    <p><strong>Password update mein bhi</strong> (<code>authController.js</code> line 201-202):</p>
+    <pre><code class="language-js">const hashedPassword = await bcrypt.hash(newPassword, 10);
+await User.findOneAndUpdate({ username }, { password: hashedPassword });</code></pre>
+
+    <h3>Token ko Encrypt kyon Nahi Karte?</h3>
+    <p>JWT <strong>encrypt</strong> nahi hota, <strong>signed</strong> hota hai. Payload base64 encoded hai (koi bhi decode kar sakta hai). Isliye payload mein sensitive data mat daalo. Signature sirf verify karta hai ki token tamper nahi hua.</p>
+
+    <hr>
+
+    <h2 id="apis-count">9. 📊 How Many APIs in Your Project</h2>
+    <h3>Auth APIs (authRoutes.js) — 8 Endpoints</h3>
+    <table>
+        <thead>
+            <tr><th>Method</th><th>Endpoint</th><th>Kya Karta Hai</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>GET</td><td><code>/login</code></td><td>Login page render karo</td></tr>
+            <tr><td>POST</td><td><code>/register</code></td><td>New user register karo</td></tr>
+            <tr><td>POST</td><td><code>/send-otp</code></td><td>Signup OTP bhejo</td></tr>
+            <tr><td>POST</td><td><code>/verify-otp</code></td><td>OTP verify + register</td></tr>
+            <tr><td>POST</td><td><code>/send-login-otp</code></td><td>Login OTP bhejo</td></tr>
+            <tr><td>POST</td><td><code>/verify-login-otp</code></td><td>OTP verify + login</td></tr>
+            <tr><td>POST</td><td><code>/login</code></td><td>Normal login (session + JWT)</td></tr>
+            <tr><td>POST</td><td><code>/logout</code></td><td>Session destroy karo</td></tr>
+            <tr><td>POST</td><td><code>/forgot-password/send-otp</code></td><td>Reset OTP bhejo</td></tr>
+            <tr><td>POST</td><td><code>/forgot-password/verify-otp</code></td><td>Reset OTP verify</td></tr>
+            <tr><td>POST</td><td><code>/forgot-password/reset</code></td><td>Password reset karo</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Product APIs (productRoutes.js) — 11 Endpoints</h3>
+    <table>
+        <thead>
+            <tr><th>Method</th><th>Endpoint</th><th>Kya Karta Hai</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>GET</td><td><code>/dashboard</code></td><td>Dashboard page</td></tr>
+            <tr><td>GET</td><td><code>/profile</code></td><td>Profile page</td></tr>
+            <tr><td>POST</td><td><code>/profile/update</code></td><td><strong>User update (ID se)</strong></td></tr>
+            <tr><td>POST</td><td><code>/profile/send-password-otp</code></td><td>Password change OTP</td></tr>
+            <tr><td>POST</td><td><code>/profile/update-password</code></td><td>Password update</td></tr>
+            <tr><td>GET</td><td><code>/onboarding</code></td><td>Onboarding page</td></tr>
+            <tr><td>POST</td><td><code>/onboarding</code></td><td>Onboarding save</td></tr>
+            <tr><td>GET</td><td><code>/products</code></td><td>Products JSON</td></tr>
+            <tr><td>POST</td><td><code>/add-product</code></td><td>Add product</td></tr>
+            <tr><td>POST</td><td><code>/analyze-image</code></td><td>AI scan</td></tr>
+            <tr><td>PUT</td><td><code>/products/:id</code></td><td>Update product</td></tr>
+            <tr><td>POST</td><td><code>/products/:id/sell</code></td><td>Sell product</td></tr>
+            <tr><td>DELETE</td><td><code>/products/:id</code></td><td>Delete product</td></tr>
+        </tbody>
+    </table>
+    <p><strong>Total: ~22 endpoints</strong></p>
+
+    <hr>
+
+    <h2 id="modules">10. 🧩 Core Modules vs Node Modules</h2>
+    <h3>Core Modules</h3>
+    <p>Node.js ke saath built-in aate hain. Install nahi karne padte.</p>
+    <pre><code class="language-js">const http = require('http');    // HTTP server banana
+const path = require('path');    // File paths handle karna
+const fs = require('fs');        // File read/write</code></pre>
+
+    <p><strong>Tumhare project mein</strong> (<code>app.js</code>):</p>
+    <pre><code class="language-js">const http = require('http');   // Core module — server banana
+const path = require('path');   // Core module — views folder path</code></pre>
+
+    <h3>Node Modules (npm packages)</h3>
+    <p><code>npm install</code> se install karne padte hain. <code>node_modules/</code> folder mein rehte hain.</p>
+    <pre><code class="language-js">const express = require('express');       // Web framework
+const mongoose = require('mongoose');     // MongoDB ODM
+const bcrypt = require('bcrypt');         // Password hashing
+const jwt = require('jsonwebtoken');      // JWT generation
+const nodemailer = require('nodemailer'); // Email bhejne ke liye
+const multer = require('multer');         // File upload</code></pre>
+
+    <h3>node_modules Folder Kahan Hai?</h3>
+    <pre><code>d:\SEM-4\BEE-1\EasyShop\node_modules\</code></pre>
+    <p>Yahan saare npm packages ka actual code hota hai. <code>package.json</code> mein list hota hai ki kaunse packages chahiye.</p>
+
+    <hr>
+
+    <h2 id="ssr-vs-csr">11. 🌐 SSR vs CSR (Tumhare Project Mein Kahan Hai?)</h2>
+    <p>Viva mein ye bohot commonly pucha jata hai ki kis type ki rendering use hui hai.</p>
+
+    <h3>1️⃣ Server-Side Rendering (SSR) — Tumhara Main Method</h3>
+    <p><strong>Kahan use hua hai?</strong> Pages render karne mein (Login, Dashboard, Profile, Onboarding).</p>
+    <p><strong>Code mein kahan hai?</strong> <code>app.js</code> aur saare controllers mein jahan <code>res.render()</code> use hua hai.</p>
+    <pre><code class="language-js">// SSR ka example (productController.js):
+res.render('dashboard', { username: req.session.user.username, products });
+// Ye line backend par EJS (HTML) file mein data daalti hai, pura HTML page banati hai, aur phir browser ko bhejti hai.</code></pre>
+    <p><strong>Fayda:</strong> Browser ko complete HTML milta hai, so it's fast on first load aur SEO ke liye acha hai.</p>
+
+    <h3>2️⃣ Client-Side Rendering (CSR) / Logic</h3>
+    <p><strong>Kahan use hua hai?</strong> Jahan par bina page reload kiye data update hota hai ya fetch hota hai.</p>
+    <p><strong>Tumhare project mein examples:</strong></p>
+    <ul>
+        <li><strong>AI Image Scanner:</strong> Jab image upload hoti hai, ek AJAX/Fetch request server pe jaati hai (<code>POST /analyze-image</code>), server JSON bhejta hai, aur frontend JavaScript bina reload kiye form ke fields bhar deti hai.</li>
+        <li><strong>Sell Product Flow:</strong> Jab "Sell" button click hota hai, AJAX call hoti hai, aur server se naya stock aane par JavaScript page pe stock counter update kar deti hai (aur Socket.io dusre tabs mein).</li>
+        <li><strong>OTP Flows:</strong> Send OTP / Verify OTP.</li>
+    </ul>
+
+    <div class="highlight-box">
+        <p><strong>Viva Answer:</strong> "Sir, humara project primarily <strong>SSR (Server-Side Rendering)</strong> based hai kyunki hum EJS use kar rahe hain views generate karne ke liye. Par dynamic interactions ke liye, jaise AI image scan aur real-time stock update, hum <strong>Client-Side logic (AJAX/Fetch APIs)</strong> use karte hain."</p>
+    </div>
+
+    <hr>
+
+    <h2 id="ejs-vs-jsx">12. 🖥️ EJS vs JSX — Why HTML/EJS Used</h2>
+    <h3>Why EJS (Not JSX/React)?</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>EJS (Tumhara Project)</th>
+                <th>JSX (React)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Rendering</td>
+                <td><strong>Server-Side (SSR)</strong></td>
+                <td>Client-Side</td>
+            </tr>
+            <tr>
+                <td>Setup</td>
+                <td>Simple — Express ke saath seedha</td>
+                <td>React + Build tool (Vite/CRA) chahiye</td>
+            </tr>
+            <tr>
+                <td>Data bhejo</td>
+                <td><code>res.render('page', { data })</code></td>
+                <td>API call phir state update</td>
+            </tr>
+            <tr>
+                <td>SEO</td>
+                <td>🟢 Great (HTML server se aata hai)</td>
+                <td>🔴 Poor (without Next.js)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Tumhare Project Mein SSR (<code>app.js</code> line 24-26):</h3>
+    <pre><code class="language-js">app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views')); // /src/views/ folder</code></pre>
+
+    <h3>EJS Kaise Kaam Karta Hai?</h3>
+    <pre><code class="language-js">// Controller mein:
+res.render('dashboard', { username: 'Tarshit', products: [...] });
+
+// dashboard.ejs mein:
+&lt;h1&gt;Welcome, &lt;%= username %&gt;!&lt;/h1&gt;  &lt;!-- EJS tag — server pe replace hota hai --&gt;
+&lt;% products.forEach(p =&gt; { %&gt;
+    &lt;div&gt;&lt;%= p.name %&gt;&lt;/div&gt;
+&lt;% }) %&gt;</code></pre>
+
+    <div class="highlight-box">
+        <p><strong>Viva Answer:</strong> "Humne JSX nahi use kiya kyunki hamara project SSR (Server Side Rendering) based hai. Express + EJS se seedha server pe HTML render ho jaata hai aur browser pe ready HTML milti hai. React/JSX ke liye alag build setup chahiye hota — jo is project ki scope mein nahi tha. SSR se SEO bhi better hoti hai."</p>
+    </div>
+
+    <hr>
+
+    <h2 id="mvc-parts">12. 📁 Model / View / Controller — Kaunsi Files Hain</h2>
+    
+    <h3>🗄️ MODEL — Data Layer</h3>
+    <p>Database ka blueprint. Schema define karta hai.</p>
+    <pre>
+src/models/
+  ├── User.js      ← User ka schema (username, email, password, businessCategory...)
+  └── Product.js   ← Product ka schema (name, price, stock, userId...)
+    </pre>
+    <pre><code class="language-js">// User.js — Model
+const userSchema = new mongoose.Schema({
+    username: { type: String, required: true, unique: true },
+    email: { type: String, required: true },
+    password: { type: String, required: true },
+    businessCategory: { type: String, default: 'General' },
+    // ...
+});</code></pre>
+
+    <h3>👁️ VIEW — Presentation Layer</h3>
+    <p>Jo user dikhta hai — HTML pages.</p>
+    <pre>
+src/views/
+  ├── login.ejs         ← Login page
+  ├── dashboard.ejs     ← Main dashboard
+  ├── profile.ejs       ← User profile
+  └── onboarding.ejs    ← Onboarding setup
+    </pre>
+    <p>Static files (CSS, JS, Images):</p>
+    <pre>
+src/public/
+  ├── css/
+  ├── js/
+  └── images/    ← Uploaded product images yahan save hoti hain
+    </pre>
+
+    <h3>🎮 CONTROLLER — Logic Layer</h3>
+    <p>Request handle karta hai, service se data laata hai, view ko data bhejta hai.</p>
+    <pre>
+src/controllers/
+  ├── authController.js     ← Login, Register, OTP, Forgot Password
+  └── productController.js  ← Dashboard, Products CRUD, Profile, AI Scan
+    </pre>
+
+    <h3>🛣️ ROUTER — URL Mapper</h3>
+    <pre>
+src/routes/
+  ├── authRoutes.js     ← /login, /register, /logout, OTP routes
+  └── productRoutes.js  ← /dashboard, /products, /profile, /add-product...
+    </pre>
+
+    <h3>🔧 SERVICE — Business Logic</h3>
+    <pre>
+src/services/
+  ├── auth.js       ← registerUser(), loginUser() — bcrypt + DB
+  └── inventory.js  ← getProducts(), saveProduct(), updateProduct(), deleteProduct()
+    </pre>
+
+    <h3>🛡️ MIDDLEWARE</h3>
+    <pre>
+src/middlewares/
+  ├── authMiddleware.js   ← isAuthenticated — session check
+  └── errorMiddleware.js  ← Global error handler
+    </pre>
+
+    <hr>
+
+    <h2 id="logic-in-router">13. ❌ Why Logic Should NOT Be in Router</h2>
+    <h3>Theory</h3>
+    <p>Router ka ek kaam hai — <strong>URL ko function se map karna</strong>. Agar router mein logic likhoge to:</p>
+    
+    <p>❌ <strong>Problems:</strong></p>
+    <ol>
+        <li>Router file bahut badi ho jaayegi</li>
+        <li>Same logic dobara likhna padega (code duplication)</li>
+        <li>Testing mushkil — router aur logic alag test nahi kar sakte</li>
+        <li>Team mein kaam karna impossible</li>
+    </ol>
+
+    <p>✅ <strong>Correct Pattern:</strong></p>
+    <pre>
+Router → Controller → Service → Model
+(map)    (handle)    (logic)   (data)
+    </pre>
+
+    <h3>Galat Tarika (Router mein sab kuch):</h3>
+    <pre><code class="language-js">// ❌ WRONG — sab kuch router mein
+router.post('/login', async (req, res) => {
+    const user = await User.findOne({ username: req.body.username });
+    const match = await bcrypt.compare(req.body.password, user.password);
+    const token = jwt.sign({ id: user._id }, SECRET);
+    req.session.user = user;
+    res.json({ token });
+});</code></pre>
+
+    <h3>Tumhara Sahi Tarika:</h3>
+    <pre><code class="language-js">// ✅ CORRECT — Router sirf map karta hai
+// authRoutes.js:
+router.post('/login', authController.login);
+
+// authController.js: Request handle karta hai
+const login = async (req, res) => {
+    const result = await auth.loginUser(username, password); // ← Service ko call
+    req.session.user = result.user;
+    res.json({ token });
+};
+
+// services/auth.js: Actual logic yahan hai
+const loginUser = async (username, password) => {
+    const user = await User.findOne({ username }); // ← Model se data
+    const isMatch = await bcrypt.compare(password, user.password);
+    return { success: isMatch, user };
+};</code></pre>
+
+    <div class="highlight-box">
+        <p><strong>Viva Answer:</strong> "Router mein sirf URL mapping hoti hai. Logic controller aur service mein hota hai — MVC pattern ke hisaab se. Agar router mein logic likhein to separation of concerns toot jaata hai, code reusable nahi rehta, aur testing mushkil ho jaati hai."</p>
+    </div>
+
+    <hr>
+
+    <h2>🎯 Quick Viva Cheat Sheet</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Question</th>
+                <th>1-Line Answer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Update user kaise karte ho?</td>
+                <td><code>User.findByIdAndUpdate(req.session.user.id, req.body)</code></td>
+            </tr>
+            <tr>
+                <td>ID kahan se aata hai?</td>
+                <td>Session se — <code>req.session.user.id</code></td>
+            </tr>
+            <tr>
+                <td>Payload kya hota hai JWT mein?</td>
+                <td><code>{ id, username }</code> — sensitive data nahi</td>
+            </tr>
+            <tr>
+                <td>bcrypt kyun use kiya?</td>
+                <td>Password plaintext store karna unsafe — one-way hash</td>
+            </tr>
+            <tr>
+                <td>Router mein logic kyun nahi?</td>
+                <td>Separation of concerns — MVC principle</td>
+            </tr>
+            <tr>
+                <td>EJS kyun, JSX kyun nahi?</td>
+                <td>SSR project hai — Express ke saath EJS seedha kaam karta hai</td>
+            </tr>
+            <tr>
+                <td>Core module example?</td>
+                <td><code>http</code>, <code>path</code>, <code>fs</code> — built-in, install nahi karne</td>
+            </tr>
+            <tr>
+                <td>node_modules kahan hai?</td>
+                <td><code>d:\SEM-4\BEE-1\EasyShop\node_modules\</code></td>
+            </tr>
+            <tr>
+                <td>MVC flow?</td>
+                <td>Request → Router → Controller → Service → Model → DB → Response</td>
+            </tr>
+            <tr>
+                <td>Total APIs?</td>
+                <td>~22 endpoints (11 auth + 11 product)</td>
+            </tr>
+            <tr>
+                <td>Middleware kya hai?</td>
+                <td>Har request pe chalne wala function — <code>isAuthenticated</code> session check karta hai</td>
+            </tr>
+        </tbody>
+    </table>
+
+</body>
+</html>

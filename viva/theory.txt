@@ -1,0 +1,154 @@
+==============================================================
+EASYSHOP - COMPREHENSIVE THEORY & VIVA PREPARATION NOTES
+==============================================================
+(This document combines detailed lecture theory with actual project implementations)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 1: CORE NODE.JS & EXPRESS THEORY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. CLIENT-SERVER ARCHITECTURE
+   - What is it? A network model where the CLIENT (browser) sends HTTP requests and the SERVER (Node.js + Express) processes them and responds.
+   - How it works here: Browser hits `http://localhost:3000/dashboard`, Express routes it, controller processes it, MongoDB provides data, EJS sends back HTML.
+
+2. NODE.JS FUNDAMENTALS
+   - What is it? A JavaScript runtime built on Chrome's V8 engine allowing JS to run outside the browser.
+   - Advantages: 
+     * Non-blocking I/O (can handle many requests simultaneously without freezing).
+     * Single Language (JS on frontend and backend).
+     * NPM Ecosystem (easy access to thousands of packages like express, mongoose).
+     * Event-driven (perfect for real-time apps like Socket.io).
+   - Disadvantages:
+     * Single-threaded (CPU-heavy tasks can block the event loop).
+     * Callback Hell (if not using async/await).
+
+3. EXPRESS.JS & ROUTING
+   - What is Express? A minimal and flexible Node.js web application framework.
+   - Routing: Determining how an application responds to a client request to a particular endpoint (URI and HTTP method).
+   - Methods: GET (read), POST (create), PUT (update), DELETE (remove).
+   - Route Parameters: Variables in the URL (e.g., `/products/:id`). Accessed via `req.params.id`.
+   - Response Methods: `res.json()` (sends JSON), `res.render()` (sends EJS HTML), `res.redirect()` (changes URL).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 2: THE 8 CORE CONCEPTS IN DETAIL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+─────────────────────────────────────────────────
+CONCEPT 1: MIDDLEWARE & BLOCKING VS NON-BLOCKING
+─────────────────────────────────────────────────
+WHAT IS MIDDLEWARE?
+  Functions that sit between the Request and the Response in Express. They have access to `(req, res, next)`. They MUST call `next()` to pass control, otherwise the request hangs.
+  Lifecycle: Request → Middleware1 → Middleware2 → Route Handler → Response
+
+TYPES OF MIDDLEWARE IN OUR PROJECT:
+  1. Application-level: Runs on every request.
+     (e.g., Global Logger in index.js: `app.use((req, res, next) => { console.log(req.url); next(); })`)
+  2. Router-level: Runs on specific routes.
+     (e.g., `isAuthenticated` Auth Guard in productRoutes.js preventing guests from accessing dashboard).
+  3. Third-party: External packages.
+     - `express.json()` & `express.urlencoded()`: Body Parsers for JSON and Form Data.
+     - `express.static()`: Serves images from `/public`.
+     - `express-session`: Manages sessions.
+     - `multer`: Parses file uploads.
+  4. Error-handling: Catches errors passed via `next(err)`. 
+     Must have exactly 4 params: `(err, req, res, next)`. Must be the very last middleware in index.js.
+
+BLOCKING vs NON-BLOCKING CODE:
+  - Blocking: `fs.readFileSync()` freezes the server until the file is read. No other requests can be handled.
+  - Non-Blocking: `await Product.find()` registers a callback. The Node.js Event Loop continues handling other users' requests while waiting for MongoDB to reply.
+
+─────────────────────────────────────────────────
+CONCEPT 2: SSR vs CSR + EJS TEMPLATE ENGINE
+─────────────────────────────────────────────────
+CSR (Client-Side Rendering):
+  Server sends empty HTML. Browser JS fetches JSON and builds the UI. (Slower initial load, bad SEO).
+
+SSR (Server-Side Rendering) - WHAT WE USE:
+  Server fetches data from DB, injects it into an EJS template, and sends a fully built HTML page to the browser. (Fast initial load, good SEO).
+  - Implementation: `res.render('dashboard', { username, products })`
+
+EJS TAGS USED:
+  - `<%= value %>`: Escapes HTML (safe output). Used for `username`, `price`.
+  - `<%- value %>`: Raw HTML (unescaped). Used for `JSON.stringify` inside onclick events.
+  - `<% code %>`: Executes JS logic. Used for loops `products.forEach(...)` and `if/else` conditions.
+
+─────────────────────────────────────────────────
+CONCEPT 3 & 4: DATABASES, MONGODB & MONGOOSE
+─────────────────────────────────────────────────
+SQL vs NoSQL:
+  - SQL: Tables, fixed schema, relational (MySQL).
+  - NoSQL: Documents (JSON-like), flexible schema, highly scalable (MongoDB).
+
+MONGOOSE ODM (Object Data Modeling):
+  Mongoose bridges Node.js and MongoDB.
+  - Schema: Blueprint of the document structure (e.g., `models/User.js`).
+  - Operations used: `find()`, `save()`, `findOneAndUpdate()`, `findOneAndDelete()`.
+
+PERSONALIZED CATALOGUE:
+  Every product has a `userId` reference. All queries check `{ userId: req.session.user.id }` ensuring users only see and edit their own data.
+
+─────────────────────────────────────────────────
+CONCEPT 5: SESSION MANAGEMENT & COOKIES
+─────────────────────────────────────────────────
+WHY SESSIONS? HTTP is stateless. The server forgets you immediately.
+- Cookie: Small data stored in the browser. Sent automatically with every request.
+- Session: Data stored on the server. The browser only holds a "Session ID" as a cookie.
+
+IMPLEMENTATION:
+  - Login: `req.session.user = { id, username }` (Stores data, sends cookie to browser).
+  - Auth Guard: Checks if `req.session.user` exists. If not, redirects to login.
+  - Logout: `req.session.destroy()` and `res.clearCookie('connect.sid')`.
+
+─────────────────────────────────────────────────
+CONCEPT 6 & 7: AUTHENTICATION (BCRYPT, JWT, PASSPORT)
+─────────────────────────────────────────────────
+AUTHENTICATION (Who are you?) vs AUTHORIZATION (What can you access?)
+
+1. BCRYPT (Password Hashing):
+   - Plain passwords are a security risk. Bcrypt is a one-way hashing algorithm.
+   - Register: `await bcrypt.hash(password, 10)` (Hashes with 10 salt rounds before saving).
+   - Login: `await bcrypt.compare(plainText, hash)` (Compares internally, returning true/false).
+
+2. JWT (JSON Web Tokens):
+   - Stateless authentication token. Consists of Header, Payload (data), and Signature (security).
+   - Generated on login: `jwt.sign({ id, username }, SECRET)`.
+   - Used heavily in APIs and Mobile apps where sessions (cookies) are harder to manage.
+
+3. PASSPORT.JS:
+   - Industry-standard authentication middleware.
+   - We implemented `LocalStrategy` (username/password auth).
+   - Uses `serializeUser` (saves User ID to session) and `deserializeUser` (retrieves User object from ID on every request).
+
+─────────────────────────────────────────────────
+CONCEPT 8: SOCKET.IO & FULL DUPLEX COMMUNICATION
+─────────────────────────────────────────────────
+HTTP vs WEBSOCKETS:
+  - HTTP is Half-Duplex: Client must ask, Server answers. Server cannot talk first.
+  - WebSockets (Socket.io) is Full-Duplex: 2-way persistent connection. Server can push data anytime.
+
+IMPLEMENTATION:
+  1. Setup: Wrapped Express in `http.createServer(app)`.
+  2. Server Emit: On sale, `io.emit('stock-updated', data)` broadcasts to ALL connected clients.
+  3. Client Listen: `<script src="/socket.io/socket.io.js">` connects, listens for `stock-updated`, and updates the DOM immediately without a page refresh.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 3: MVC ARCHITECTURE & FINAL CHECKLIST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+MVC (MODEL-VIEW-CONTROLLER) ARCHITECTURE
+  A design pattern that separates code into 3 distinct layers for maintainability:
+  - Model (Data): `models/User.js`, `models/Product.js`. Handles DB schemas.
+  - View (Presentation): `views/login.ejs`, `views/dashboard.ejs`. Handles UI.
+  - Controller (Logic): `controllers/authController.js`, `productController.js`. Handles the brain/decisions.
+  - *Router*: Maps URLs to Controllers (`routes/productRoutes.js`).
+
+IMPLEMENTATION FILE MAP:
+  - index.js              → Entry point. Middleware, routes, socket, error handler
+  - config/db.js          → MongoDB connection
+  - config/passport.js    → Passport LocalStrategy
+  - models/               → Mongoose schemas (User, Product)
+  - modules/              → Database operations (bcrypt, mongoose queries)
+  - controllers/          → Business logic (req, res handling)
+  - routes/               → Express routers and Auth guards
+  - views/                → EJS Templates (SSR)
+  - .env                  → Secret variables (MONGO_URI, PORT)

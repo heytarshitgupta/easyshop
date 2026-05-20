@@ -1,0 +1,111 @@
+==============================================================
+EASYSHOP - COMPREHENSIVE PROJECT THEORY & IMPLEMENTATION GUIDE
+==============================================================
+
+This document provides a deep-dive into the EasyShop project, explaining the 8 core concepts, their implementation details, and the overall MVC architecture.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 1: PROJECT ARCHITECTURE (MVC)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The project follows the Model-View-Controller (MVC) design pattern, organized within the `src/` directory to separate concerns:
+
+1.  MODEL (Data): Located in `src/models/`. Handles MongoDB schemas using Mongoose.
+    - User.js: Stores credentials and business details.
+    - Product.js: Stores inventory items with a reference to the owner (userId).
+
+2.  VIEW (Presentation): Located in `src/views/`. Uses EJS (Embedded JavaScript) for Server-Side Rendering (SSR).
+    - login.ejs: Handles authentication UI.
+    - dashboard.ejs: Main inventory management interface.
+    - onboarding.ejs & profile.ejs: Handle user setup and stats.
+
+3.  CONTROLLER (Logic): Located in `src/controllers/`. Acts as the "brain."
+    - authController.js: Manages login, registration, OTPs, and sessions.
+    - productController.js: Manages CRUD operations, AI scans, and real-time updates.
+
+4.  SERVICES/MODULES: Located in `src/services/`. Contains reusable database logic.
+    - auth.js: Handles bcrypt hashing and user verification.
+    - inventory.js: Handles product CRUD queries.
+
+5.  ROUTES: Located in `src/routes/`. Maps URLs to specific controller functions.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 2: THE 8 CORE CONCEPTS & IMPLEMENTATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+─────────────────────────────────────────────────
+CONCEPT 1: MIDDLEWARE (The Request-Response Pipeline)
+─────────────────────────────────────────────────
+WHAT: Functions that execute during the lifecycle of a request.
+HOW WE IMPLEMENTED IT:
+- Application-Level: In `src/app.js`, we use a global logger `app.use((req, res, next) => { ... })` to track every request.
+- Router-Level: In `src/middlewares/authMiddleware.js`, we have `isAuthenticated` which protects routes from unauthorized access.
+- Error-Handling: In `src/middlewares/errorMiddleware.js`, a 4-parameter middleware `(err, req, res, next)` catches all server errors.
+- Third-Party: `express.json()`, `multer` (for images), and `express-session`.
+
+─────────────────────────────────────────────────
+CONCEPT 2: SSR vs CSR + EJS
+─────────────────────────────────────────────────
+WHAT: Server-Side Rendering (SSR) builds the HTML on the server before sending it to the client.
+IMPLEMENTATION:
+- Configured in `src/app.js` using `app.set('view engine', 'ejs')`.
+- Used in Controllers via `res.render('view_name', { data })`.
+- Tags Used: `<%= %>` for output, `<% %>` for logic (loops/ifs), and `<%- %>` for raw HTML (JSON injection).
+
+─────────────────────────────────────────────────
+CONCEPT 3 & 4: MONGODB & MONGOOSE
+─────────────────────────────────────────────────
+WHAT: A NoSQL database (MongoDB) and an ODM (Mongoose) to manage it.
+IMPLEMENTATION:
+- Connection: `src/config/db.js` uses `mongoose.connect()` with a URI from `.env`.
+- Schemas: Defined in `src/models/`.
+- Querying: `src/services/inventory.js` uses `Product.find({ userId })` to ensure data isolation (Personalized Catalogue).
+
+─────────────────────────────────────────────────
+CONCEPT 5: SESSION MANAGEMENT & COOKIES
+─────────────────────────────────────────────────
+WHAT: HTTP is stateless; sessions allow the server to "remember" users.
+IMPLEMENTATION:
+- Configured in `src/app.js` using `express-session`.
+- Session data is stored in `req.session.user`.
+- A cookie `connect.sid` is automatically sent to the browser to track the session ID.
+
+─────────────────────────────────────────────────
+CONCEPT 6 & 7: AUTHENTICATION (BCRYPT & PASSPORT.JS)
+─────────────────────────────────────────────────
+WHAT: Securing the app via password hashing and strategy-based auth.
+IMPLEMENTATION:
+- Bcrypt: In `src/services/auth.js`, we use `bcrypt.hash()` during registration and `bcrypt.compare()` during login.
+- Passport.js: In `src/config/passport.js`, we use `LocalStrategy`.
+- Flow: `app.use(passport.initialize())` and `app.use(passport.session())` are called in `src/app.js`.
+
+─────────────────────────────────────────────────
+CONCEPT 8: SOCKET.IO (Full Duplex Communication)
+─────────────────────────────────────────────────
+WHAT: Real-time, 2-way communication between server and client.
+IMPLEMENTATION:
+- Server-Side: `src/app.js` wraps the Express app in an HTTP server.
+- Trigger: In `productController.js`, when a sale occurs, `io.emit('stock-updated', data)` broadcasts to all users.
+- Client-Side: `dashboard.ejs` listens for the event and updates the UI instantly without refresh.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 3: FILE-BY-FILE EXPLANATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. server.js: The entry point. Starts the server and listens on the specified PORT.
+2. .env: Stores secrets (Mongo URI, API Keys). CRITICAL: Never share this file.
+3. package.json: Lists all dependencies and scripts like `npm run dev`.
+4. src/app.js: The "Assembly Line." Sets up middleware, database, passport, and routes.
+5. src/config/passport.js: Defines the rules for how users log in (Local Strategy).
+6. src/controllers/authController.js: Handles the logic for Login, Signup, OTP generation, and Logout.
+7. src/controllers/productController.js: Handles logic for the Dashboard, Profile, AI Image Analysis (Gemini), and Socket.io triggers.
+8. src/routes/authRoutes.js & productRoutes.js: The "Traffic Controller." Maps URLs like `/login` or `/dashboard` to the correct logic.
+9. src/services/inventory.js: The "Database Assistant." Handles all the actual Mongoose queries for products.
+10. src/validators/userValidator.js: Checks if user input (email/password) is valid before processing.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BONUS: ADVANCED FEATURES IMPLEMENTED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- AI Scan: Integration with Google Gemini (`@google/genai`) to automatically extract product names and prices from images.
+- OTP System: Implementation of `nodemailer` to send 4-digit codes for secure registration and password resets.
+- Low Stock Alerts: Real-time notification logic inside `getDashboard` to warn users when items are running out.

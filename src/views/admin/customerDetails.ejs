@@ -1,0 +1,158 @@
+<%- include('../layouts/adminHeader', { activePage: 'customers', title: `Customer: ${customer.name}` }) %>
+
+<!-- Header Profile Summary Card -->
+<div class="c-card" style="position: relative; overflow: hidden;">
+    <div style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(135deg, var(--accent), var(--accent2));"></div>
+    
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+        <div style="display: flex; gap: 16px; align-items: center;">
+            <div style="width: 56px; height: 56px; border-radius: 12px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; color: var(--accent);">
+                <%= customer.name.slice(0, 2).toUpperCase() %>
+            </div>
+            <div>
+                <h2 style="font-weight: 800; font-size: 1.4rem; color: var(--text);"><%= customer.name %></h2>
+                <p style="color: var(--text2); font-size: 0.85rem;"><%= customer.email %> • Phone: <%= customer.phone || 'N/A' %></p>
+            </div>
+        </div>
+        
+        <div style="display: inline-flex; gap: 8px;">
+            <a href="/admin/customers" class="btn btn-outline">← Back to Customers</a>
+            
+            <% if (customer.isBlocked) { %>
+                <form action="/admin/customers/<%= customer._id %>/unblock" method="POST" style="display:inline;">
+                    <button type="submit" class="btn btn-success">Unblock Customer</button>
+                </form>
+            <% } else { %>
+                <form action="/admin/customers/<%= customer._id %>/block" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to block this customer?');">
+                    <button type="submit" class="btn btn-danger">Block Customer</button>
+                </form>
+            <% } %>
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px;">
+        <div>
+            <div style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--text3);">Joined Shops</div>
+            <div style="font-weight: 800; font-size: 1.05rem; margin-top: 4px; color: var(--accent);"><%= customer.joinedShops ? customer.joinedShops.length : 0 %> Shops</div>
+        </div>
+        <div>
+            <div style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--text3);">Orders Count</div>
+            <div style="font-weight: 800; font-size: 1.05rem; margin-top: 4px; color: var(--accent2);"><%= orders.length %> Orders</div>
+        </div>
+        <div>
+            <div style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--text3);">Member Since</div>
+            <div style="font-weight: 700; font-size: 1.05rem; margin-top: 4px;">
+                <%= new Date(customer.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs & lists: Orders, Joined Shops -->
+<div class="c-card">
+    <div class="c-card-title">
+        <span>📦 Customer Order History & Connections</span>
+    </div>
+    
+    <div style="margin-top: 8px;">
+        <!-- Orders Section -->
+        <h3 style="font-size: 1.05rem; font-weight: 800; margin: 24px 0 12px; display: flex; align-items: center; gap: 8px;">
+            <span>📦</span> Order History (<%= orders.length %>)
+        </h3>
+        
+        <% if (orders.length === 0) { %>
+            <div style="padding: 24px; text-align: center; color: var(--text3); border: 1px dashed var(--border); border-radius: var(--radius-sm);">
+                No orders placed yet.
+            </div>
+        <% } else { %>
+            <div class="s-table-wrap">
+                <table class="s-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Shop / Storefront</th>
+                            <th style="text-align: center;">Items Qty</th>
+                            <th style="text-align: right;">Grand Total</th>
+                            <th>Status</th>
+                            <th>Date placed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% orders.forEach(ord => { %>
+                            <tr>
+                                <td style="font-family: monospace; font-weight: 700;"><%= ord._id.toString().toUpperCase() %></td>
+                                <td style="font-weight: 700; color: var(--accent2);">
+                                    🏪 <%= ord.shopId ? ord.shopId.username : 'Unknown Seller' %>
+                                </td>
+                                <td style="text-align: center; font-weight: 600;">
+                                    <%= ord.items.reduce((acc, it) => acc + it.quantity, 0) %>
+                                </td>
+                                <td style="text-align: right; font-weight: 700; color: var(--accent);">
+                                    ₹<%= ord.totalAmount %>
+                                </td>
+                                <td>
+                                    <span class="badge badge-<%= ord.status %>"><%= ord.status %></span>
+                                </td>
+                                <td>
+                                    <%= new Date(ord.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        <% } %>
+
+        <!-- Joined Shops Section -->
+        <h3 style="font-size: 1.05rem; font-weight: 800; margin: 32px 0 12px; display: flex; align-items: center; gap: 8px;">
+            <span>🏪</span> Joined Shops (<%= joinedShops.length %>)
+        </h3>
+        
+        <% if (joinedShops.length === 0) { %>
+            <div style="padding: 24px; text-align: center; color: var(--text3); border: 1px dashed var(--border); border-radius: var(--radius-sm);">
+                Customer has not joined any storefront yet.
+            </div>
+        <% } else { %>
+            <div class="s-table-wrap">
+                <table class="s-table">
+                    <thead>
+                        <tr>
+                            <th>Shop Name</th>
+                            <th>Business Category</th>
+                            <th>Invite Code</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% joinedShops.forEach(shop => { %>
+                            <tr>
+                                <td>
+                                    <a href="/admin/sellers/<%= shop._id %>" style="font-weight: 700; color: var(--accent2);">
+                                        🏪 <%= shop.username %>
+                                    </a>
+                                </td>
+                                <td>
+                                    <span style="background: var(--bg-elevated); padding: 4px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;">
+                                        <%= shop.businessCategory %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <code style="font-family: monospace; font-weight: 800; color: var(--accent);"><%= shop.inviteCode %></code>
+                                </td>
+                                <td>
+                                    <% if (shop.isBlocked) { %>
+                                        <span class="badge badge-blocked">Blocked</span>
+                                    <% } else { %>
+                                        <span class="badge badge-active">Active</span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('../layouts/adminFooter') %>

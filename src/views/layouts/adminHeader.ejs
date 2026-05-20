@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyShop Admin | <%= typeof title !== 'undefined' ? title : 'EasyShop' %></title>
+    <%- include('adminStyles') %>
+</head>
+<body>
+    <div class="admin-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-header">
+                <a href="/admin/dashboard" class="sidebar-logo">
+                    <span>EASY</span>SHOP ⚙️
+                </a>
+                <button class="hamburger-btn" onclick="toggleSidebar()" style="color: var(--text2); font-size: 1.2rem;">✕</button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="/admin/dashboard" class="sidebar-link <%= activePage === 'dashboard' ? 'active' : '' %>">
+                    <span>📊</span> Dashboard
+                </a>
+                <a href="/admin/sellers" class="sidebar-link <%= activePage === 'sellers' ? 'active' : '' %>">
+                    <span>🏪</span> Sellers
+                </a>
+                <a href="/admin/customers" class="sidebar-link <%= activePage === 'customers' ? 'active' : '' %>">
+                    <span>👥</span> Customers
+                </a>
+                <a href="/admin/orders" class="sidebar-link <%= activePage === 'orders' ? 'active' : '' %>">
+                    <span>📦</span> Orders
+                </a>
+                <a href="/admin/reports" class="sidebar-link <%= activePage === 'reports' ? 'active' : '' %>">
+                    <span>⚠️</span> Reports & Feedback
+                </a>
+                
+                <div style="margin-top: auto; padding-top: 24px;">
+                    <a href="/admin/logout" class="sidebar-link danger" style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 16px;">
+                        <span>🚪</span> Logout
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="admin-main">
+            <!-- Topbar Header -->
+            <header class="admin-topbar">
+                <div class="topbar-left">
+                    <button class="hamburger-btn" onclick="toggleSidebar()">☰</button>
+                    <h2 class="topbar-title"><%= typeof title !== 'undefined' ? title : 'Admin Panel' %></h2>
+                </div>
+                
+                <div class="topbar-right">
+                    <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Theme">🌓</button>
+                    
+                    <div class="admin-badge-chip">
+                        <span>🛡️</span>
+                        <span>Super Admin</span>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Dynamic Content Area -->
+            <main class="admin-container">

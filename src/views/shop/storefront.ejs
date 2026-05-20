@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyShop | <%= shop.username %> Storefront</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="/js/theme.js"></script>
+    <%- include('../layouts/customerStyles') %>
+    <style>
+        .shop-header {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius, 16px);
+            padding: 32px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .shop-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--accent));
+        }
+        .shop-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text);
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+        .shop-meta {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--text2);
+        }
+        .shop-badge {
+            background: var(--primary-soft);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .product-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius, 16px);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+        .product-img-wrapper {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            background: var(--surface2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .product-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .product-card:hover .product-img {
+            transform: scale(1.05);
+        }
+        .product-info {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .product-cat {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+        .product-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+        .product-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+        .product-price {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+        .stock-badge {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .stock-badge.ok {
+            background: var(--green-soft);
+            color: var(--green);
+        }
+        .stock-badge.low {
+            background: var(--yellow-soft);
+            color: var(--yellow);
+        }
+        .stock-badge.out {
+            background: var(--red-soft);
+            color: var(--red);
+        }
+        .cart-action-form {
+            display: flex;
+            gap: 6px;
+            margin-top: 14px;
+            width: 100%;
+        }
+        .qty-input {
+            width: 60px;
+            text-align: center;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-weight: 600;
+        }
+        .qty-input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Premium NAVBAR specific to Storefront -->
+    <nav class="c-navbar">
+        <a href="/customer/dashboard" class="c-nav-logo"><span>EASY</span>SHOP</a>
+        <div style="font-weight:700;color:var(--text);font-size:1.1rem;display:flex;align-items:center;gap:6px;">
+            🏪 <%= shop.username %>
+        </div>
+        <div class="c-nav-right">
+            <a href="/shop/<%= shop.username %>/cart" class="c-user-chip" style="background:var(--primary-soft);color:var(--primary);padding:8px 16px;border-radius:10px;text-decoration:none;font-weight:700;font-size:0.85rem;display:flex;align-items:center;gap:6px;">
+                🛒 Cart (<%= cartCount %>)
+            </a>
+            <a href="/customer/orders?shop=<%= shop._id %>" class="c-user-chip" style="background:var(--surface2);color:var(--text);padding:8px 16px;border-radius:10px;text-decoration:none;font-weight:700;font-size:0.85rem;display:flex;align-items:center;gap:6px;">
+                📦 My Orders
+            </a>
+            <a href="/customer/dashboard" class="c-btn c-btn-outline c-btn-sm">Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="c-container">
+        <!-- Shop Header -->
+        <div class="shop-header">
+            <div>
+                <h1 class="shop-title"><%= shop.username %> 🏪</h1>
+                <div class="shop-meta">
+                    <span class="shop-badge"><%= shop.businessCategory || 'General Store' %></span>
+                    <% if (shop.address) { %>
+                        <span>📍 <%= shop.address %></span>
+                    <% } %>
+                </div>
+            </div>
+            <div>
+                <button onclick="toggleTheme()" class="c-btn c-btn-outline c-btn-sm">🌓 Toggle Theme</button>
+            </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h3 class="c-section-title" style="margin-bottom:0;">🛍 Available Products</h3>
+        </div>
+
+        <% if (products.length > 0) { %>
+            <div class="product-grid">
+                <% products.forEach(product => { %>
+                    <div class="product-card">
+                        <div class="product-img-wrapper" onclick="window.location.href='/shop/<%= shop.username %>/product/<%= product._id %>'" style="cursor:pointer;">
+                            <% if (product.image) { %>
+                                <img src="<%= product.image.startsWith('/') ? product.image : '/images/' + product.image %>" alt="<%= product.name %>" class="product-img" loading="lazy">
+                            <% } else { %>
+                                <span style="font-size:4rem;color:var(--muted);">📦</span>
+                            <% } %>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-cat"><%= product.category %></span>
+                            <h4 class="product-name"><a href="/shop/<%= shop.username %>/product/<%= product._id %>" style="color:inherit;text-decoration:none;"><%= product.name %></a></h4>
+                            
+                            <% 
+                                let stockClass = 'ok';
+                                let stockText = 'In Stock';
+                                if (product.stock === 0) {
+                                    stockClass = 'out';
+                                    stockText = 'Out of Stock';
+                                } else if (product.stock <= (product.lowStockThreshold || 5)) {
+                                    stockClass = 'low';
+                                    stockText = `Only ${product.stock} left!`;
+                                } else {
+                                    stockText = `Stock: ${product.stock}`;
+                                }
+                            %>
+                            <div>
+                                <span class="stock-badge <%= stockClass %>">
+                                    ● <%= stockText %>
+                                </span>
+                            </div>
+
+                            <div class="product-bottom">
+                                <span class="product-price">₹<%= product.price %></span>
+                                <a href="/shop/<%= shop.username %>/product/<%= product._id %>" class="c-btn c-btn-outline c-btn-sm" style="font-size:0.72rem;padding:4px 8px;">Details →</a>
+                            </div>
+
+                            <% if (product.stock > 0) { %>
+                                <form action="/shop/<%= shop.username %>/cart/add" method="POST" class="cart-action-form">
+                                    <input type="hidden" name="productId" value="<%= product._id %>">
+                                    <input type="number" name="quantity" class="qty-input" value="1" min="1" max="<%= product.stock %>">
+                                    <button type="submit" class="c-btn c-btn-primary" style="flex:1;justify-content:center;font-size:0.78rem;padding:6px;">🛒 Add to Cart</button>
+                                </form>
+                            <% } else { %>
+                                <button class="c-btn c-btn-outline" style="width:100%;margin-top:14px;justify-content:center;font-size:0.78rem;padding:6px;opacity:0.6;cursor:not-allowed;" disabled>Out of Stock</button>
+                            <% } %>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <div class="c-card" style="text-align:center;padding:48px;">
+                <span style="font-size:3rem;margin-bottom:12px;display:block;">📭</span>
+                <h4 style="font-weight:700;margin-bottom:8px;">No products available</h4>
+                <p style="color:var(--text2);font-size:0.85rem;margin-bottom:16px;">This shopkeeper hasn't added any products yet.</p>
+                <a href="/customer/dashboard" class="c-btn c-btn-primary" style="display:inline-flex;">← Back to Dashboard</a>
+            </div>
+        <% } %>
+    </div>
+</body>
+</html>

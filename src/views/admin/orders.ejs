@@ -1,0 +1,232 @@
+<%- include('../layouts/adminHeader', { activePage: 'orders', title: 'Orders Audit' }) %>
+
+<div class="c-card">
+    <div class="c-card-title">
+        <span>📦 Historical Orders Stream</span>
+        <span style="font-size: 0.8rem; font-weight: 500; color: var(--text2);"><%= orders.length %> Total Audited Orders</span>
+    </div>
+    
+    <!-- Filtering & Controls Bar -->
+    <form action="/admin/orders" method="GET" class="controls-bar" style="margin-bottom: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; width: 100%;">
+        <div>
+            <label style="display:block; font-size: 0.65rem; font-weight: 700; color: var(--text3); text-transform: uppercase; margin-bottom: 4px;">Filter by Status</label>
+            <select name="status" class="filter-select" style="width: 100%;">
+                <option value="all" <%= selectedStatus === 'all' ? 'selected' : '' %>>All Statuses</option>
+                <option value="pending" <%= selectedStatus === 'pending' ? 'selected' : '' %>>Pending</option>
+                <option value="confirmed" <%= selectedStatus === 'confirmed' ? 'selected' : '' %>>Confirmed</option>
+                <option value="ready" <%= selectedStatus === 'ready' ? 'selected' : '' %>>Ready</option>
+                <option value="delivered" <%= selectedStatus === 'delivered' ? 'selected' : '' %>>Delivered</option>
+                <option value="cancelled" <%= selectedStatus === 'cancelled' ? 'selected' : '' %>>Cancelled</option>
+            </select>
+        </div>
+        
+        <div>
+            <label style="display:block; font-size: 0.65rem; font-weight: 700; color: var(--text3); text-transform: uppercase; margin-bottom: 4px;">Filter by Shop</label>
+            <select name="seller" class="filter-select" style="width: 100%;">
+                <option value="all" <%= selectedSeller === 'all' ? 'selected' : '' %>>All Shops</option>
+                <% sellers.forEach(s => { %>
+                    <option value="<%= s._id %>" <%= selectedSeller === s._id.toString() ? 'selected' : '' %>>
+                        🏪 <%= s.username %>
+                    </option>
+                <% }) %>
+            </select>
+        </div>
+        
+        <div>
+            <label style="display:block; font-size: 0.65rem; font-weight: 700; color: var(--text3); text-transform: uppercase; margin-bottom: 4px;">Start Date</label>
+            <input type="date" name="startDate" class="search-input" style="width:100%; height: 38px; padding: 0 10px;" value="<%= startDate %>">
+        </div>
+        
+        <div>
+            <label style="display:block; font-size: 0.65rem; font-weight: 700; color: var(--text3); text-transform: uppercase; margin-bottom: 4px;">End Date</label>
+            <input type="date" name="endDate" class="search-input" style="width:100%; height: 38px; padding: 0 10px;" value="<%= endDate %>">
+        </div>
+        
+        <div style="display: flex; align-items: flex-end; gap: 6px;">
+            <button type="submit" class="btn btn-primary" style="flex:1; justify-content: center; height: 38px;">🔍 Apply</button>
+            <a href="/admin/orders" class="btn btn-outline" style="height: 38px; display: flex; align-items: center; justify-content: center;">Clear</a>
+        </div>
+    </form>
+    
+    <% if (orders.length === 0) { %>
+        <div style="text-align: center; padding: 60px 20px; color: var(--text3);">
+            <div style="font-size: 3rem; margin-bottom: 12px;">📦</div>
+            <h3>No Orders Recorded</h3>
+            <p>Try clearing your active status, storefront, or date filters.</p>
+        </div>
+    <% } else { %>
+        <div class="s-table-wrap">
+            <table class="s-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Seller / Shop</th>
+                        <th style="text-align: center;">Items Count</th>
+                        <th style="text-align: right;">Total Amount</th>
+                        <th>Status</th>
+                        <th>Date Placed</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% orders.forEach(ord => { %>
+                        <tr style="cursor: pointer;" onclick="viewOrderDetails(this)"
+                            data-order-id="<%= ord._id.toString().toUpperCase() %>"
+                            data-customer-name="<%= ord.customerId ? ord.customerId.name : 'Unknown Customer' %>"
+                            data-customer-email="<%= ord.customerId ? ord.customerId.email : 'N/A' %>"
+                            data-shop-username="<%= ord.shopId ? ord.shopId.username : 'Unknown Shop' %>"
+                            data-total-amount="₹<%= ord.totalAmount %>"
+                            data-status="<%= ord.status %>"
+                            data-payment="<%= ord.paymentMethod ? ord.paymentMethod.toUpperCase() : 'COD' %>"
+                            data-date="<%= new Date(ord.createdAt).toLocaleString('en-IN') %>"
+                            data-items='<%= JSON.stringify(ord.items) %>'>
+                            
+                            <td style="font-family: monospace; font-weight: 700;"><%= ord._id.toString().toUpperCase() %></td>
+                            <td style="font-weight: 700;"><%= ord.customerId ? ord.customerId.name : 'Unknown Customer' %></td>
+                            <td style="font-weight: 700; color: var(--accent2);">🏪 <%= ord.shopId ? ord.shopId.username : 'Unknown Shop' %></td>
+                            <td style="text-align: center; font-weight: 600;">
+                                <%= ord.items.reduce((acc, it) => acc + it.quantity, 0) %>
+                            </td>
+                            <td style="text-align: right; font-weight: 800; color: var(--success);">
+                                ₹<%= ord.totalAmount %>
+                            </td>
+                            <td>
+                                <span class="badge badge-<%= ord.status %>"><%= ord.status %></span>
+                            </td>
+                            <td style="color: var(--text2); font-size: 0.8rem;">
+                                <%= new Date(ord.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) %>
+                            </td>
+                            <td style="text-align: right;">
+                                <button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); viewOrderDetails(this.closest('tr'))">Inspect</button>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+</div>
+
+<!-- Premium Interactive Details Modal -->
+<div class="modal-overlay" id="orderModalOverlay" onclick="closeOrderModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <div class="modal-title">
+            <span>📦 Order Details Inspection</span>
+            <button class="modal-close" onclick="closeOrderModal()">✕</button>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 10px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px;">
+                <div>
+                    <label style="font-size: 0.65rem; font-weight: 700; color: var(--text3); text-transform: uppercase;">Order ID</label>
+                    <div style="font-weight: 800; font-family: monospace; font-size: 1.05rem;" id="mOrderId">-</div>
+                </div>
+                <div>
+                    <label style="font-size: 0.65rem; font-weight: 700; color: var(--text3); text-transform: uppercase;">Status Badge</label>
+                    <div><span class="badge" id="mStatus">-</span></div>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div>
+                    <label style="font-size: 0.65rem; font-weight: 700; color: var(--text3); text-transform: uppercase;">Customer Profile</label>
+                    <div style="font-weight: 700;" id="mCustomerName">-</div>
+                    <div style="font-size: 0.78rem; color: var(--text2);" id="mCustomerEmail">-</div>
+                </div>
+                <div>
+                    <label style="font-size: 0.65rem; font-weight: 700; color: var(--text3); text-transform: uppercase;">Seller Storefront</label>
+                    <div style="font-weight: 700; color: var(--accent2);" id="mShopUsername">-</div>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px;">
+                <div>
+                    <label style="font-size: 0.65rem; font-weight: 700; color: var(--text3); text-transform: uppercase;">Payment Gateway</label>
+                    <div style="font-weight: 700; font-size: 0.95rem;" id="mPaymentMethod">-</div>
+                </div>
+                <div>
+                    <label style="font-size: 0.65rem; font-weight: 700; color: var(--text3); text-transform: uppercase;">Placed Timestamp</label>
+                    <div style="font-size: 0.85rem; color: var(--text2);" id="mOrderDate">-</div>
+                </div>
+            </div>
+            
+            <!-- Items Table Block -->
+            <div>
+                <label style="font-size: 0.65rem; font-weight: 700; color: var(--text3); text-transform: uppercase; display: block; margin-bottom: 6px;">Ordered Items</label>
+                <div style="background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem;">
+                        <thead>
+                            <tr style="background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border);">
+                                <th style="padding: 8px 12px; text-align: left; color: var(--text2);">Item</th>
+                                <th style="padding: 8px 12px; text-align: center; color: var(--text2);">Qty</th>
+                                <th style="padding: 8px 12px; text-align: right; color: var(--text2);">Price</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mItemsBody">
+                            <!-- Injected JS rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 16px;">
+                <span style="font-weight: 800; font-size: 1.1rem;">Grand Total:</span>
+                <span style="font-weight: 900; font-size: 1.25rem; color: var(--success);" id="mGrandTotal">₹0</span>
+            </div>
+        </div>
+        
+        <div style="margin-top: 24px; text-align: right;">
+            <button class="btn btn-outline" onclick="closeOrderModal()">Close Audit</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function viewOrderDetails(element) {
+        const orderId = element.getAttribute('data-order-id');
+        const customerName = element.getAttribute('data-customer-name');
+        const customerEmail = element.getAttribute('data-customer-email');
+        const shopUsername = element.getAttribute('data-shop-username');
+        const totalAmount = element.getAttribute('data-total-amount');
+        const status = element.getAttribute('data-status');
+        const payment = element.getAttribute('data-payment');
+        const date = element.getAttribute('data-date');
+        const items = JSON.parse(element.getAttribute('data-items') || '[]');
+        
+        document.getElementById('mOrderId').innerText = orderId;
+        document.getElementById('mCustomerName').innerText = customerName;
+        document.getElementById('mCustomerEmail').innerText = customerEmail;
+        document.getElementById('mShopUsername').innerText = '🏪 ' + shopUsername;
+        document.getElementById('mGrandTotal').innerText = totalAmount;
+        document.getElementById('mPaymentMethod').innerText = payment;
+        document.getElementById('mOrderDate').innerText = date;
+        
+        // Status Badge Style
+        const statusBadge = document.getElementById('mStatus');
+        statusBadge.innerText = status;
+        statusBadge.className = `badge badge-${status}`;
+        
+        // Render items tbody
+        const itemsBody = document.getElementById('mItemsBody');
+        itemsBody.innerHTML = '';
+        items.forEach(item => {
+            const row = document.createElement('tr');
+            row.style.borderBottom = '1px solid rgba(255,255,255,0.03)';
+            row.innerHTML = `
+                <td style="padding: 8px 12px; font-weight: 700;">${item.productName}</td>
+                <td style="padding: 8px 12px; text-align: center; font-weight: 600;">${item.quantity}</td>
+                <td style="padding: 8px 12px; text-align: right;">₹${item.price}</td>
+            `;
+            itemsBody.appendChild(row);
+        });
+        
+        document.getElementById('orderModalOverlay').classList.add('open');
+    }
+    
+    function closeOrderModal() {
+        document.getElementById('orderModalOverlay').classList.remove('open');
+    }
+</script>
+
+<%- include('../layouts/adminFooter') %>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyShop | My Cart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="/js/theme.js"></script>
+    <%- include('../layouts/customerStyles') %>
+    <style>
+        .cart-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 24px;
+            align-items: start;
+        }
+        .cart-table-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius, 16px);
+            padding: 24px;
+        }
+        .cart-item-row {
+            display: grid;
+            grid-template-columns: 80px 1fr 120px 120px 50px;
+            gap: 16px;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .cart-item-row:last-child {
+            border-bottom: none;
+        }
+        .cart-item-img-wrap {
+            width: 70px;
+            height: 70px;
+            border-radius: 8px;
+            background: var(--surface2);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+        }
+        .cart-item-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .cart-item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .cart-item-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .cart-item-price {
+            font-size: 0.85rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .qty-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            color: var(--text);
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .qty-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .qty-val {
+            font-size: 0.9rem;
+            font-weight: 700;
+            width: 24px;
+            text-align: center;
+        }
+        .cart-item-total {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text);
+            text-align: right;
+        }
+        .summary-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius, 16px);
+            padding: 24px;
+        }
+        .summary-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            font-size: 0.9rem;
+            color: var(--text2);
+        }
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+        @media (max-width: 992px) {
+            .cart-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Premium NAVBAR -->
+    <nav class="c-navbar">
+        <a href="/customer/dashboard" class="c-nav-logo"><span>EASY</span>SHOP</a>
+        <div style="font-weight:700;color:var(--text);font-size:1.1rem;display:flex;align-items:center;gap:6px;">
+            🏪 <%= shop.username %>
+        </div>
+        <div class="c-nav-right">
+            <a href="/shop/<%= shop.username %>/orders" class="c-user-chip" style="background:var(--surface2);color:var(--text);padding:8px 16px;border-radius:10px;text-decoration:none;font-weight:700;font-size:0.85rem;display:flex;align-items:center;gap:6px;">
+                📦 My Orders
+            </a>
+            <a href="/shop/<%= shop.username %>" class="c-btn c-btn-outline c-btn-sm">← Continue Shopping</a>
+        </div>
+    </nav>
+
+    <div class="c-container">
+        <div class="c-page-header">
+            <h2>Your Shopping Cart 🛒</h2>
+            <p>Review your selected items and place order</p>
+        </div>
+
+        <% if (items && items.length > 0) { %>
+            <div class="cart-wrapper">
+                <!-- Left: Table of Items -->
+                <div class="cart-table-card">
+                    <h3 class="c-section-title" style="font-size: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 8px;">Items list</h3>
+                    <% items.forEach(item => { %>
+                        <div class="cart-item-row">
+                            <div class="cart-item-img-wrap">
+                                <% if (item.image) { %>
+                                    <img src="<%= item.image.startsWith('/') ? item.image : '/images/' + item.image %>" alt="<%= item.productName %>" class="cart-item-img">
+                                <% } else { %>
+                                    <span style="font-size:2rem;color:var(--muted);">📦</span>
+                                <% } %>
+                            </div>
+                            <div class="cart-item-info">
+                                <span class="cart-item-name"><%= item.productName %></span>
+                                <span class="cart-item-price">₹<%= item.price %> each</span>
+                            </div>
+                            <!-- Quantity Controls -->
+                            <div class="qty-controls">
+                                <form action="/shop/<%= shop.username %>/cart/update/<%= item.productId %>" method="POST" style="display:inline;">
+                                    <input type="hidden" name="action" value="dec">
+                                    <button type="submit" class="qty-btn" <%= item.quantity <= 1 ? 'disabled' : '' %>>−</button>
+                                </form>
+                                <span class="qty-val"><%= item.quantity %></span>
+                                <form action="/shop/<%= shop.username %>/cart/update/<%= item.productId %>" method="POST" style="display:inline;">
+                                    <input type="hidden" name="action" value="inc">
+                                    <button type="submit" class="qty-btn">+</button>
+                                </form>
+                            </div>
+                            <!-- Line Total -->
+                            <div class="cart-item-total">
+                                ₹<%= item.price * item.quantity %>
+                            </div>
+                            <!-- Remove Item -->
+                            <div style="text-align: right;">
+                                <form action="/shop/<%= shop.username %>/cart/remove/<%= item.productId %>" method="POST" style="display:inline;">
+                                    <button type="submit" class="c-btn c-btn-red c-btn-sm" style="padding: 6px 10px;" title="Remove Item">🗑</button>
+                                </form>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+
+                <!-- Right: Summary Card -->
+                <div class="summary-card">
+                    <h3 class="summary-title">Order Summary</h3>
+                    
+                    <div class="summary-row">
+                        <span>Items Count</span>
+                        <span style="font-weight: 600; color: var(--text);"><%= items.reduce((a,i)=>a+i.quantity, 0) %> units</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span style="font-weight: 600; color: var(--text);">₹<%= totalAmount %></span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Delivery Fee</span>
+                        <span style="font-weight: 600; color: var(--green);">FREE</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Payment Method</span>
+                        <span style="font-weight: 600; color: var(--text);">Cash on Delivery (COD)</span>
+                    </div>
+
+                    <!-- Discount Row (Hidden by default) -->
+                    <div class="summary-row" id="discountRow" style="display: none;">
+                        <span>Discount</span>
+                        <span id="discountValDisplay" style="font-weight: 600; color: var(--green);">-₹0</span>
+                    </div>
+
+                    <div class="summary-total">
+                        <span>Total Amount</span>
+                        <span id="totalDisplay" style="color: var(--accent);">₹<%= totalAmount %></span>
+                    </div>
+
+                    <!-- Discount Input Group -->
+                    <div class="c-form-group" style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px;">
+                        <label style="font-size:0.68rem; font-weight:700; color: var(--muted); text-transform: uppercase;">🏷️ Apply Discount Code</label>
+                        <div style="display:flex; gap:8px; margin-top: 6px;">
+                            <input type="text" id="discountInput" placeholder="Enter code (e.g. EASY50)" style="margin-bottom:0; flex:1; padding: 8px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 0.85rem; outline: none; text-transform: uppercase;">
+                            <button type="button" class="c-btn c-btn-outline c-btn-sm" onclick="applyDiscount()">Apply</button>
+                        </div>
+                        <div id="discountFeedback" style="font-size:0.75rem; margin-top:6px; font-weight: 600;"></div>
+                    </div>
+
+                    <form action="/shop/<%= shop.username %>/order/place" method="POST" style="margin-top: 16px;">
+                        <input type="hidden" name="discountCode" id="hiddenDiscountCode" value="">
+                        <button type="submit" class="c-btn c-btn-primary" style="width: 100%; justify-content: center; font-size: 1rem; padding: 12px 16px;">
+                            🚀 Place Order
+                        </button>
+                    </form>
+                </div>
+            </div>
+        <% } else { %>
+            <div class="c-card" style="text-align:center;padding:48px;">
+                <span style="font-size:4rem;margin-bottom:16px;display:block;">🛒</span>
+                <h4 style="font-weight:700;margin-bottom:8px;">Your cart is empty</h4>
+                <p style="color:var(--text2);font-size:0.88rem;margin-bottom:20px;">Add items from the store to continue.</p>
+                <a href="/shop/<%= shop.username %>" class="c-btn c-btn-primary" style="display:inline-flex;">🛍 Visit Storefront</a>
+            </div>
+        <% } %>
+    </div>
+    <script>
+        const originalTotal = <%= totalAmount || 0 %>;
+        
+        function applyDiscount() {
+            const code = document.getElementById('discountInput').value.trim().toUpperCase();
+            const feedback = document.getElementById('discountFeedback');
+            const discountRow = document.getElementById('discountRow');
+            const discountValDisplay = document.getElementById('discountValDisplay');
+            const totalDisplay = document.getElementById('totalDisplay');
+            const hiddenCodeInput = document.getElementById('hiddenDiscountCode');
+            
+            feedback.style.color = '';
+            feedback.innerText = '';
+            
+            if (!code) {
+                feedback.style.color = 'var(--red)';
+                feedback.innerText = 'Please enter a code.';
+                discountRow.style.display = 'none';
+                hiddenCodeInput.value = '';
+                totalDisplay.innerText = '₹' + originalTotal;
+                return;
+            }
+            
+            let discount = 0;
+            if (code === 'EASY50') {
+                discount = 50;
+            } else if (code === 'EASY10') {
+                discount = Math.round(originalTotal * 0.10);
+            } else if (code === 'WELCOME') {
+                discount = Math.round(originalTotal * 0.20);
+            } else {
+                feedback.style.color = 'var(--red)';
+                feedback.innerText = 'Invalid discount code.';
+                discountRow.style.display = 'none';
+                hiddenCodeInput.value = '';
+                totalDisplay.innerText = '₹' + originalTotal;
+                return;
+            }
+            
+            if (originalTotal <= discount) {
+                feedback.style.color = 'var(--red)';
+                feedback.innerText = 'Cart value too low for this discount.';
+                discountRow.style.display = 'none';
+                hiddenCodeInput.value = '';
+                totalDisplay.innerText = '₹' + originalTotal;
+                return;
+            }
+            
+            feedback.style.color = 'var(--green)';
+            feedback.innerText = `Applied successfully! Saved ₹${discount}`;
+            
+            discountValDisplay.innerText = '-₹' + discount;
+            discountRow.style.display = 'flex';
+            
+            totalDisplay.innerText = '₹' + (originalTotal - discount);
+            hiddenCodeInput.value = code;
+        }
+    </script>
+</body>
+</html>

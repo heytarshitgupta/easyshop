@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyShop | Order Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        :root[data-theme="dark"]{
+            --bg:#050508;--surface:rgba(255,255,255,0.04);--surface2:rgba(255,255,255,0.06);
+            --border:rgba(255,255,255,0.06);--border-hover:rgba(255,255,255,0.12);
+            --primary:#7c6aff;--primary-soft:rgba(124,106,255,0.12);--primary-glow:rgba(124,106,255,0.3);
+            --accent:#38bdf8;--accent-soft:rgba(56,189,248,0.12);
+            --green:#34d399;--green-soft:rgba(52,211,153,0.12);
+            --red:#f87171;--red-soft:rgba(248,113,113,0.12);
+            --yellow:#fbbf24;--yellow-soft:rgba(251,191,36,0.12);
+            --blue:#60a5fa;--blue-soft:rgba(96,165,250,0.12);
+            --text:#f1f5f9;--text-secondary:#94a3b8;--muted:#64748b;
+        }
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+        .navbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:56px;background:rgba(5,5,8,0.85);backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid var(--border);}
+        .nav-logo{font-size:1.1rem;font-weight:800;letter-spacing:-0.5px;text-decoration:none;color:var(--text);}
+        .nav-logo span{background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+        .nav-right{display:flex;align-items:center;gap:10px;}
+        .nav-link{padding:8px 14px;border-radius:8px;font-size:0.82rem;font-weight:600;color:var(--muted);text-decoration:none;transition:all 0.2s;}
+        .nav-link:hover{color:var(--text);background:var(--surface2);}
+        .nav-link.active{color:var(--primary);background:var(--primary-soft);}
+        .container{max-width:1100px;margin:0 auto;padding:28px 20px 60px;}
+        .page-header{margin-bottom:24px;}
+        .page-header h2{font-size:1.6rem;font-weight:900;letter-spacing:-0.8px;background:linear-gradient(135deg,var(--text) 40%,var(--muted));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+        .page-header p{color:var(--muted);font-size:0.85rem;margin-top:4px;}
+
+        .order-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:12px;transition:all 0.25s;}
+        .order-card:hover{border-color:var(--border-hover);}
+        .order-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
+        .order-id{font-size:0.95rem;font-weight:700;}
+        .order-meta{font-size:0.78rem;color:var(--muted);margin-top:2px;}
+        .order-amount{font-size:1.15rem;font-weight:800;color:var(--accent);}
+
+        .badge{display:inline-block;padding:3px 10px;border-radius:100px;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.3px;}
+        .badge-pending{background:var(--yellow-soft);color:var(--yellow);border:1px solid rgba(251,191,36,0.2);}
+        .badge-confirmed{background:var(--blue-soft);color:var(--blue);border:1px solid rgba(96,165,250,0.2);}
+        .badge-ready{background:var(--accent-soft);color:var(--accent);border:1px solid rgba(56,189,248,0.2);}
+        .badge-delivered{background:var(--green-soft);color:var(--green);border:1px solid rgba(52,211,153,0.2);}
+        .badge-cancelled{background:var(--red-soft);color:var(--red);border:1px solid rgba(248,113,113,0.2);}
+
+        .items-list{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;}
+        .item-chip{padding:3px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;font-size:0.72rem;font-weight:600;color:var(--text-secondary);}
+
+        .status-form{display:flex;gap:8px;align-items:center;margin-top:14px;}
+        .status-select{padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:'Inter',sans-serif;font-size:0.8rem;outline:none;cursor:pointer;}
+        .status-select option{background:var(--bg);color:var(--text);}
+        .status-select:focus{border-color:var(--primary);}
+        .update-btn{padding:8px 16px;background:var(--primary);color:white;border:none;border-radius:9px;font-size:0.78rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.2s;}
+        .update-btn:hover{box-shadow:0 4px 16px var(--primary-glow);}
+
+        .empty{text-align:center;padding:60px 20px;color:var(--muted);}
+        .empty-icon{font-size:3rem;margin-bottom:12px;}
+        .empty h3{font-size:1.1rem;margin-bottom:6px;color:var(--text);}
+
+        /* Toast Notification */
+        .toast{position:fixed;top:70px;right:20px;background:var(--green-soft);border:1px solid rgba(52,211,153,0.3);color:var(--green);padding:14px 20px;border-radius:12px;font-size:0.85rem;font-weight:600;z-index:9999;display:none;animation:slideIn 0.3s ease;max-width:380px;box-shadow:0 8px 32px rgba(0,0,0,0.4);}
+        .toast.show{display:block;}
+        @keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/seller/dashboard" class="nav-logo"><span>Easy</span>Shop</a>
+        <div class="nav-right">
+            <span style="color:var(--muted);font-size:0.8rem;">👤 <%= username %></span>
+            <a href="/seller/dashboard" class="nav-link">Dashboard</a>
+            <a href="/seller/orders" class="nav-link active">Orders</a>
+            <a href="/seller/profile" class="nav-link">Profile</a>
+        </div>
+    </nav>
+
+    <!-- Toast for new orders -->
+    <div class="toast" id="orderToast">
+        🔔 <span id="toastMsg"></span>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <h2>Order Management 📋</h2>
+            <p>View and update customer orders</p>
+        </div>
+
+        <% if (orders && orders.length > 0) { %>
+            <% orders.forEach(order => { %>
+                <div class="order-card">
+                    <div class="order-top">
+                        <div>
+                            <div class="order-id">Order #<%= order._id.toString().slice(-6).toUpperCase() %></div>
+                            <div class="order-meta">
+                                👤 <%= order.customerId ? order.customerId.name : 'Unknown' %>
+                                <% if (order.customerId && order.customerId.phone) { %> · 📞 <%= order.customerId.phone %><% } %>
+                                · 📅 <%= new Date(order.createdAt).toLocaleString() %>
+                            </div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="order-amount">₹<%= order.totalAmount %></div>
+                            <span class="badge badge-<%= order.status %>"><%= order.status.toUpperCase() %></span>
+                        </div>
+                    </div>
+                    <div class="items-list">
+                        <% order.items.forEach(item => { %>
+                            <span class="item-chip"><%= item.productName %> × <%= item.quantity %> (₹<%= item.price %>)</span>
+                        <% }) %>
+                    </div>
+                    <% if (order.discountAmount > 0) { %>
+                        <div style="font-size: 0.76rem; color: var(--green); margin-bottom: 10px; font-weight: 700; display: flex; align-items: center; gap: 4px;">
+                            🏷️ Coupon: <span style="background:var(--green-soft); padding: 2px 6px; border-radius: 4px;"><%= order.discountCode %></span> (Saved ₹<%= order.discountAmount %>)
+                        </div>
+                    <% } %>
+                    <% if (order.status === 'cancelled' && order.cancelReason) { %>
+                        <div style="margin-bottom: 12px; font-size: 0.78rem; color: var(--red); background: var(--red-soft); padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(248,113,113,0.15); font-weight: 500; line-height: 1.4;">
+                            ⚠️ <strong>Customer Cancellation Reason:</strong> <%= order.cancelReason %>
+                        </div>
+                    <% } %>
+                    <form action="/seller/orders/<%= order._id %>/status" method="POST" class="status-form">
+                        <select name="status" class="status-select">
+                            <option value="pending" <%= order.status==='pending'?'selected':'' %>>⏳ Pending</option>
+                            <option value="confirmed" <%= order.status==='confirmed'?'selected':'' %>>✅ Confirmed</option>
+                            <option value="ready" <%= order.status==='ready'?'selected':'' %>>📦 Ready</option>
+                            <option value="delivered" <%= order.status==='delivered'?'selected':'' %>>🚀 Delivered</option>
+                            <option value="cancelled" <%= order.status==='cancelled'?'selected':'' %>>❌ Cancelled</option>
+                        </select>
+                        <button type="submit" class="update-btn">Update Status</button>
+                    </form>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <div class="empty">
+                <div class="empty-icon">📭</div>
+                <h3>No orders yet</h3>
+                <p>Orders from customers will appear here</p>
+            </div>
+        <% } %>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const shopId = "<%= shopId %>";
+
+        if (shopId) {
+            socket.emit('joinShopRoom', shopId);
+        }
+
+        // Notification sound using Web Audio API
+        function playNotificationSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = 880;
+                osc.type = 'sine';
+                gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.5);
+            } catch(e) {}
+        }
+
+        socket.on('newOrder', (data) => {
+            const toast = document.getElementById('orderToast');
+            const msg = document.getElementById('toastMsg');
+
+            msg.innerText = `New order from ${data.customerName} — ₹${data.totalAmount}`;
+            toast.classList.add('show');
+            playNotificationSound();
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                window.location.reload();
+            }, 4000);
+        });
+    </script>
+</body>
+</html>

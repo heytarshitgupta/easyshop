@@ -1,0 +1,92 @@
+<%- include('../layouts/adminHeader', { activePage: 'customers', title: 'Customers Management' }) %>
+
+<div class="c-card">
+    <div class="c-card-title">
+        <span>👥 Registered Customers</span>
+        <span style="font-size: 0.8rem; font-weight: 500; color: var(--text2);"><%= customers.length %> Active Profiles</span>
+    </div>
+    
+    <!-- Controls Bar -->
+    <form action="/admin/customers" method="GET" class="controls-bar">
+        <input type="text" name="search" class="search-input" placeholder="Search by customer name or email..." value="<%= search %>">
+        <button type="submit" class="btn btn-primary">🔍 Search</button>
+        <% if (search) { %>
+            <a href="/admin/customers" class="btn btn-outline">Clear</a>
+        <% } %>
+    </form>
+    
+    <% if (customers.length === 0) { %>
+        <div style="text-align: center; padding: 60px 20px; color: var(--text3);">
+            <div style="font-size: 3rem; margin-bottom: 12px;">👥</div>
+            <h3>No Customers Found</h3>
+            <p>Try resetting the search filters.</p>
+        </div>
+    <% } else { %>
+        <div class="s-table-wrap">
+            <table class="s-table">
+                <thead>
+                    <tr>
+                        <th>Customer Name</th>
+                        <th>Email Address</th>
+                        <th>Phone</th>
+                        <th style="text-align: center;">Joined Shops</th>
+                        <th style="text-align: center;">Total Orders</th>
+                        <th style="text-align: right;">Total Spent</th>
+                        <th>Join Date</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% customers.forEach(cust => { %>
+                        <tr>
+                            <td>
+                                <a href="/admin/customers/<%= cust._id %>" style="font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 8px;">
+                                    👤 <%= cust.name %>
+                                </a>
+                            </td>
+                            <td><%= cust.email %></td>
+                            <td><%= cust.phone || 'N/A' %></td>
+                            <td style="text-align: center; font-weight: 700;">
+                                <%= cust.joinedShops ? cust.joinedShops.length : 0 %>
+                            </td>
+                            <td style="text-align: center; font-weight: 700;">
+                                <%= cust.orderCount %>
+                            </td>
+                            <td style="text-align: right; font-weight: 700; color: var(--success);">
+                                ₹<%= cust.totalSpent %>
+                            </td>
+                            <td>
+                                <%= new Date(cust.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %>
+                            </td>
+                            <td>
+                                <% if (cust.isBlocked) { %>
+                                    <span class="badge badge-blocked">Blocked</span>
+                                <% } else { %>
+                                    <span class="badge badge-active">Active</span>
+                                <% } %>
+                            </td>
+                            <td style="text-align: right;">
+                                <div style="display: inline-flex; gap: 6px;">
+                                    <a href="/admin/customers/<%= cust._id %>" class="btn btn-outline btn-sm">Details</a>
+                                    
+                                    <% if (cust.isBlocked) { %>
+                                        <form action="/admin/customers/<%= cust._id %>/unblock" method="POST" style="display:inline;">
+                                            <button type="submit" class="btn btn-success btn-sm">Unblock</button>
+                                        </form>
+                                    <% } else { %>
+                                        <form action="/admin/customers/<%= cust._id %>/block" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to block this customer?');">
+                                            <button type="submit" class="btn btn-danger btn-sm">Block</button>
+                                        </form>
+                                    <% } %>
+                                </div>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+</div>
+
+<%- include('../layouts/adminFooter') %>

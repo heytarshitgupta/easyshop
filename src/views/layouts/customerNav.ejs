@@ -1,0 +1,60 @@
+<nav class="c-navbar">
+    <a href="/customer/dashboard" class="c-nav-logo"><span>EASY</span>SHOP</a>
+    <div class="c-nav-right">
+        <!-- Notification Dropdown -->
+        <div class="c-nav-bell" onclick="this.querySelector('.notif-drop').classList.toggle('show')">
+            🔔
+            <% if (typeof notifications !== 'undefined' && notifications.length > 0) { %>
+                <div class="dot"></div>
+            <% } %>
+            <div class="notif-drop" onclick="event.stopPropagation()">
+                <h4>Alerts</h4>
+                <% if (typeof notifications === 'undefined' || notifications.length === 0) { %>
+                    <div style="font-size:0.82rem;color:var(--text2);padding:8px 0">All good! No alerts.</div>
+                <% } else { notifications.forEach(n => { %>
+                    <div class="notif-item <%= n.type === 'danger' ? 'danger' : 'warn' %>"><%= n.msg %></div>
+                <% }) } %>
+            </div>
+        </div>
+
+        <!-- User Profile Chip -->
+        <a href="/customer/profile" class="c-user-chip">
+            <div class="c-avatar"><%= customer.name.charAt(0).toUpperCase() %></div>
+            <%= customer.name %>
+        </a>
+
+        <!-- Collapsible Hamburger Menu Dropdown -->
+        <div class="c-hamburger" onclick="this.querySelector('.c-menu').classList.toggle('show')">
+            ☰
+            <div class="c-menu" onclick="event.stopPropagation()">
+                <a href="/customer/dashboard">⚡ Dashboard</a>
+                <a href="/customer/profile">👤 Profile</a>
+                <a href="/customer/orders">📦 My Orders</a>
+                <button onclick="toggleTheme()">🌗 Light/Dark Mode</button>
+                <a href="/customer/logout" class="danger">🚪 Sign Out</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<script>
+    // Close dropdowns when clicking outside
+    window.addEventListener('click', function(e) {
+        // Handle bell dropdown
+        const bell = document.querySelector('.c-nav-bell');
+        if (bell) {
+            const drop = bell.querySelector('.notif-drop');
+            if (drop && !bell.contains(e.target)) {
+                drop.classList.remove('show');
+            }
+        }
+        // Handle hamburger dropdown
+        const hamburger = document.querySelector('.c-hamburger');
+        if (hamburger) {
+            const menu = hamburger.querySelector('.c-menu');
+            if (menu && !hamburger.contains(e.target)) {
+                menu.classList.remove('show');
+            }
+        }
+    });
+</script>

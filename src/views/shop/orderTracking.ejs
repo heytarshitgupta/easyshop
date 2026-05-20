@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyShop | Order Tracking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="/js/theme.js"></script>
+    <%- include('../layouts/customerStyles') %>
+    <style>
+        .tracking-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius, 16px);
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+        .order-id-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .status-badge {
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 6px 16px;
+            border-radius: 8px;
+            text-transform: uppercase;
+        }
+        .status-badge.pending { background: var(--yellow-soft); color: var(--yellow); }
+        .status-badge.confirmed { background: var(--blue-soft); color: var(--blue); }
+        .status-badge.ready { background: var(--primary-soft); color: var(--primary); }
+        .status-badge.delivered { background: var(--green-soft); color: var(--green); }
+        .status-badge.cancelled { background: var(--red-soft); color: var(--red); }
+
+        /* Progress Steps */
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 40px 0;
+        }
+        .progress-line-bg {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--surface2);
+            z-index: 1;
+        }
+        .progress-line-fill {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            z-index: 2;
+            transition: width 0.4s ease;
+        }
+        .step-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 3;
+            flex: 1;
+            position: relative;
+        }
+        .step-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--muted);
+            transition: all 0.3s ease;
+        }
+        .step-item.active .step-circle {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            color: var(--primary);
+            box-shadow: 0 0 12px var(--primary-glow);
+        }
+        .step-item.completed .step-circle {
+            border-color: var(--green);
+            background: var(--green);
+            color: white;
+        }
+        .step-label {
+            margin-top: 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .step-item.active .step-label {
+            color: var(--text);
+        }
+        .step-item.completed .step-label {
+            color: var(--green);
+        }
+
+        .items-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius, 16px);
+            padding: 24px;
+        }
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .items-table th {
+            text-align: left;
+            padding: 12px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+        }
+        .items-table td {
+            padding: 14px 12px;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .items-table tr:last-child td {
+            border-bottom: none;
+        }
+        .total-row {
+            font-size: 1.1rem !important;
+            font-weight: 800;
+            color: var(--text);
+        }
+    </style>
+</head>
+<body>
+    <!-- Premium NAVBAR -->
+    <nav class="c-navbar">
+        <a href="/customer/dashboard" class="c-nav-logo"><span>EASY</span>SHOP</a>
+        <div style="font-weight:700;color:var(--text);font-size:1.1rem;display:flex;align-items:center;gap:6px;">
+            🏪 <%= shop.username %>
+        </div>
+        <div class="c-nav-right">
+            <a href="/customer/orders?shop=<%= shop._id %>" class="c-user-chip" style="background:var(--surface2);color:var(--text);padding:8px 16px;border-radius:10px;text-decoration:none;font-weight:700;font-size:0.85rem;display:flex;align-items:center;gap:6px;">
+                📦 My Orders
+            </a>
+            <a href="/shop/<%= shop.username %>" class="c-btn c-btn-outline c-btn-sm">Storefront</a>
+        </div>
+    </nav>
+
+    <div class="c-container">
+        <div class="c-page-header">
+            <h2>Order Tracking 🚀</h2>
+            <p>Live status of your order placement</p>
+        </div>
+
+        <div class="tracking-card">
+            <div class="status-header">
+                <div>
+                    <h3 class="order-id-title">Order #<%= order._id.toString().toUpperCase() %></h3>
+                    <p style="font-size: 0.82rem; color: var(--muted);">Placed on <%= new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %></p>
+                </div>
+                <div>
+                    <span id="orderStatus" class="status-badge <%= order.status %>"><%= order.status %></span>
+                </div>
+            </div>
+
+            <!-- Custom Progress Steps -->
+            <%
+                let percent = '0%';
+                let isCancelled = order.status === 'cancelled';
+                if (order.status === 'confirmed') percent = '33%';
+                else if (order.status === 'ready') percent = '66%';
+                else if (order.status === 'delivered') percent = '100%';
+            %>
+            
+            <% if (isCancelled) { %>
+                <div style="background: var(--red-soft); color: var(--red); padding: 16px; border-radius: 12px; border: 1px solid rgba(255,71,87,0.2); font-weight: 600; text-align: center; font-size: 0.9rem; margin: 24px 0;">
+                    ❌ This order has been cancelled.
+                    <% if (order.cancelReason) { %>
+                        <div style="margin-top: 10px; font-weight: 500; font-size: 0.85rem; color: var(--text2); background: var(--surface2); padding: 10px; border-radius: 8px; border: 1px solid var(--border); text-align: left; max-width: 600px; margin-left: auto; margin-right: auto;">
+                            <strong>Cancellation Reason:</strong> <%= order.cancelReason %>
+                        </div>
+                    <% } %>
+                </div>
+            <% } else { %>
+                <div class="progress-steps">
+                    <div class="progress-line-bg"></div>
+                    <div id="progressLineFill" class="progress-line-fill" style="width: <%= percent %>;"></div>
+                    
+                    <div class="step-item <%= order.status === 'pending' ? 'active' : 'completed' %>" id="step-pending">
+                        <div class="step-circle">1</div>
+                        <span class="step-label">Pending</span>
+                    </div>
+                    
+                    <div class="step-item <%= order.status === 'confirmed' ? 'active' : (['ready', 'delivered'].includes(order.status) ? 'completed' : '') %>" id="step-confirmed">
+                        <div class="step-circle">2</div>
+                        <span class="step-label">Confirmed</span>
+                    </div>
+                    
+                    <div class="step-item <%= order.status === 'ready' ? 'active' : (order.status === 'delivered' ? 'completed' : '') %>" id="step-ready">
+                        <div class="step-circle">3</div>
+                        <span class="step-label">Ready</span>
+                    </div>
+                    
+                    <div class="step-item <%= order.status === 'delivered' ? 'completed' : '' %>" id="step-delivered">
+                        <div class="step-circle">4</div>
+                        <span class="step-label">Delivered</span>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- Ordered Items -->
+        <div class="items-card">
+            <h3 class="c-section-title" style="font-size:1.15rem; margin-bottom: 20px;">Ordered Items</h3>
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th style="text-align: center;">Qty</th>
+                        <th style="text-align: right;">Price</th>
+                        <th style="text-align: right;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% order.items.forEach(item => { %>
+                        <tr>
+                            <td style="font-weight: 700; color: var(--text);"><%= item.productName %></td>
+                            <td style="text-align: center; font-weight: 600; color: var(--text2);"><%= item.quantity %></td>
+                            <td style="text-align: right; color: var(--text2);">₹<%= item.price %></td>
+                            <td style="text-align: right; font-weight: 700; color: var(--text);">₹<%= item.price * item.quantity %></td>
+                        </tr>
+                    <% }) %>
+                    <% if (order.discountAmount > 0) { %>
+                        <tr style="border-top: 1px solid var(--border);">
+                            <td colspan="2" style="font-weight: 600; color: var(--muted); padding-left: 16px;">Subtotal</td>
+                            <td></td>
+                            <td style="text-align: right; font-weight: 700; color: var(--text2); padding-right: 16px;">₹<%= order.totalAmount + order.discountAmount %></td>
+                        </tr>
+                        <tr style="border-top: 1px solid var(--border);">
+                            <td colspan="2" style="font-weight: 600; color: var(--green); padding-left: 16px;">Discount Code (<%= order.discountCode %>)</td>
+                            <td></td>
+                            <td style="text-align: right; font-weight: 700; color: var(--green); padding-right: 16px;">-₹<%= order.discountAmount %></td>
+                        </tr>
+                    <% } %>
+                    <tr style="background: var(--surface2);">
+                        <td colspan="2" class="total-row" style="border-radius: 8px 0 0 8px; padding-left: 16px;">Grand Total</td>
+                        <td></td>
+                        <td class="total-row" style="text-align: right; color: var(--accent); border-radius: 0 8px 8px 0; padding-right: 16px;">₹<%= order.totalAmount %></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Cancellation Section -->
+        <% if (order.status !== 'cancelled' && order.status !== 'delivered') { %>
+            <div class="items-card" style="margin-top: 24px; border-color: rgba(255, 71, 87, 0.3); background: rgba(255, 71, 87, 0.02); padding: 24px;">
+                <h4 style="font-weight: 700; color: var(--red); display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                    🛑 Request Order Cancellation
+                </h4>
+                <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 16px;">
+                    Need to cancel this order? Enter a brief reason below. The request will automatically update the merchant's portal, cancel the order, and restock the items.
+                </p>
+                <form action="/shop/<%= shop.username %>/order/<%= order._id %>/cancel" method="POST" style="display: flex; flex-direction: column; gap: 12px;">
+                    <div class="c-form-group" style="margin-bottom: 0;">
+                        <textarea name="cancelReason" placeholder="Please provide details (e.g., ordered wrong quantity, change of mind, etc.)" required style="width: 100%; min-height: 80px; padding: 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: 'Inter', sans-serif; font-size: 0.85rem; outline: none; resize: vertical;" class="c-code-input-textarea"></textarea>
+                    </div>
+                    <button type="submit" class="c-btn c-btn-red" style="align-self: flex-start; padding: 10px 20px;">
+                        Cancel My Order
+                    </button>
+                </form>
+            </div>
+        <% } %>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const orderId = "<%= order._id %>";
+        
+        socket.emit('joinOrderRoom', orderId);
+
+        socket.on('orderStatusUpdated', (data) => {
+            const statusElem = document.getElementById('orderStatus');
+            const fillElem = document.getElementById('progressLineFill');
+            
+            if (statusElem) {
+                statusElem.innerText = data.status;
+                statusElem.className = `status-badge ${data.status}`;
+            }
+
+            if (data.status === 'cancelled') {
+                location.reload(); // Reload to show the cancelled box easily
+                return;
+            }
+
+            let percent = '0%';
+            if (data.status === 'confirmed') percent = '33%';
+            else if (data.status === 'ready') percent = '66%';
+            else if (data.status === 'delivered') percent = '100%';
+
+            if (fillElem) fillElem.style.width = percent;
+
+            // Update step CSS
+            const steps = ['pending', 'confirmed', 'ready', 'delivered'];
+            steps.forEach((step, idx) => {
+                const el = document.getElementById(`step-${step}`);
+                if (!el) return;
+                
+                el.className = 'step-item';
+                
+                if (data.status === step) {
+                    if (step === 'delivered') {
+                        el.classList.add('completed');
+                    } else {
+                        el.classList.add('active');
+                    }
+                } else {
+                    const currentIdx = steps.indexOf(data.status);
+                    if (idx < currentIdx) {
+                        el.classList.add('completed');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

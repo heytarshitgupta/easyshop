@@ -1,0 +1,404 @@
+==============================================================
+EASYSHOP - LECTURE-WISE IMPLEMENTATION CHECKLIST & VIVA NOTES
+==============================================================
+(Each topic checked against the actual code in the project)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LECTURES 1-4: CLIENT-SERVER ARCHITECTURE ✅ IMPLEMENTED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+WHAT IS IT?
+  Client-Server is a network model where the CLIENT (browser) sends requests and the SERVER processes and responds.
+
+HOW WE IMPLEMENTED IT:
+  - Our server = Node.js + Express running on port 3000 (index.js)
+  - Our client = Any browser that opens http://localhost:3000
+  - Browser sends HTTP requests (GET, POST, PUT, DELETE)
+  - Express receives them, routes them to the right controller, sends back HTML or JSON
+
+HOW REQUEST IS HANDLED:
+  Browser hits /dashboard
+  → index.js Application-level middleware (logger runs)
+  → routes/productRoutes.js matches the URL
+  → isAuthenticated middleware checks session
+  → controllers/productController.js getDashboard() runs
+  → modules/inventory.js queries MongoDB
+  → res.render('dashboard', { products }) sends HTML back
+
+WHERE IN CODE: index.js → routes/ → controllers/ → modules/ → models/
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LECTURES 5-8: NODE.JS SETUP, FILE HANDLING, FILE DEPENDENCY ✅ IMPLEMENTED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+WHAT IS IT?
+  Node.js is a JavaScript runtime built on Chrome's V8 engine. It can run JS outside the browser.
+  File handling uses the built-in 'fs' module.
+
+HOW WE IMPLEMENTED IT:
+  - Node.js installed → `npm init` created package.json
+  - EVAL-1 (old): Used fs module to store data in JSON files:
+      const fs = require('fs');
+      fs.readFileSync('data/products.json', 'utf-8'); // Blocking!
+      fs.writeFileSync('data/products.json', JSON.stringify(products)); // Writes to file
+  - EVAL-2 (now): Replaced fs with MongoDB (better, scalable, non-blocking)
+  - multer (3rd party) still handles file uploads (product images) → public/images/
+
+FILE DEPENDENCY (require/module.exports):
+  - index.js requires routes: const authRoutes = require('./routes/authRoutes')
+  - routes require controllers: const authController = require('../controllers/authController')
+  - controllers require modules: const auth = require('../modules/auth')
+  - modules require models: const User = require('../models/User')
+  This chain is file dependency / module system in action.
+
+package.json lists all dependencies (express, mongoose, bcrypt, socket.io, ejs, multer, express-session, dotenv)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LECTURES 9-12: UNDERSTANDING NODE.JS - ADVANTAGES & DISADVANTAGES ✅ CONCEPTUAL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ADVANTAGES OF NODE.JS (seen in our project):
+  1. Non-blocking I/O: await Product.find() doesn't freeze the server while DB responds
+  2. Single Language: We write JavaScript for BOTH frontend (dashboard.ejs) and backend (index.js)
+  3. NPM Ecosystem: We easily installed express, mongoose, bcrypt, socket.io, ejs in seconds
+  4. Event-driven: Socket.io is built on Node's EventEmitter - io.on('connection', ...)
+  5. Fast for I/O: Handles many simultaneous DB queries well
+
+DISADVANTAGES:
+  1. Single-threaded: CPU-heavy tasks (like image processing) can block everything
+  2. Callback Hell: Deeply nested async code (we avoid this using async/await)
+  3. Not ideal for heavy computation (Python/Java better for ML/data processing)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LECTURES 13-16: HANDLING REQUESTS, HTTP MODULE, ENDPOINTS, NPM ✅ IMPLEMENTED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+HTTP MODULE:
+  WHERE: index.js
+  WHY: We use Node's built-in http module to create the server (needed for Socket.io)
+  CODE:
+    const http = require('http');
+    const server = http.createServer(app); // Wraps Express in an HTTP server
+    server.listen(3000);
+
+ENDPOINTS CREATED:
+  GET  /               → Root, redirects to /dashboard or /login
+  GET  /login          → Shows login page (authController.loginPage)
+  POST /register       → Create user (authController.register)
+  POST /login          → Login (authController.login)
+  POST /logout         → Logout (authController.logout)
+  GET  /dashboard      → Main page (productController.getDashboard)
+  GET  /products       → JSON list (productController.getProducts)
+  POST /add-product    → Add product (productController.addProduct)
+  PUT  /products/:id   → Edit product (productController.updateProduct)
+  POST /products/:id/sell → Sell (productController.sellProduct)
+  DELETE /products/:id → Delete (productController.deleteProduct)
+
+NPM (Node Package Manager):
+  - npm install express mongoose bcrypt socket.io ejs multer express-session dotenv
+  - All packages listed in package.json under "dependencies"
+  - npm run dev → runs nodemon index.js (defined in "scripts" in package.json)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LECTURES 17-20: FRAMEWORKS, EXPRESS.JS ✅ IMPLEMENTED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+OTHER NODE.JS FRAMEWORKS (for viva):
+  - Hapi.js → Enterprise-level, configuration-driven
+  - Koa.js → Lightweight, uses async generators
+  - Fastify → Very fast, schema-based
+  - NestJS → TypeScript-based, Angular-like architecture
+  - We chose Express.js → Most popular, minimal, flexible, huge community
+
+HOW WE USE EXPRESS:
+  WHERE: index.js
+  CODE:
+    const express = require('express');
+    const app = express();
+    app.use(express.json());          // Middleware
+    app.use('/', authRoutes);          // Mount router
+    app.get('/', (req, res) => { ... }); // Basic route
+
+EXPRESS ROUTER:
+  express.Router() creates mini-applications with their own routes.
+  WHERE: routes/authRoutes.js and routes/productRoutes.js
+  WHY: Keeps routes organized by feature instead of all in one file.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LECTURES 21-24: STATIC FILES, ROUTING, RESPONSE METHODS, EXCEPTIONS ✅ IMPLEMENTED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SERVING STATIC FILES:
+  WHERE: index.js
+  CODE: app.use(express.static(path.join(__dirname, 'public')));
+  WHY: Makes files in public/ directly accessible (e.g., product images at /images/filename.jpg)
+  WHAT: Product images uploaded via multer go to public/images/ and are served statically.
+
+ROUTING METHODS:
+  app.get() / router.get()     → Read data (dashboard, products list)
+  app.post() / router.post()   → Create data (register, login, add-product, sell)
+  app.put() / router.put()     → Update data (edit product)
+  app.delete() / router.delete() → Delete data (remove product)
+
+ROUTE PATHS:
+  Fixed path:   /login, /register, /dashboard
+  Dynamic path: /products/:id  ← :id is a route parameter
+
+ROUTE PARAMETERS:
+  WHERE: routes/productRoutes.js
+  CODE: router.put('/products/:id', ...)
+  HOW ACCESSED: req.params.id inside the controller
+  WHY: Allows one route to handle any product by ID
+
+ROUTE HANDLERS:
+  Each route has a controller function as its handler.
+  e.g., router.get('/dashboard', isAuthenticated, productController.getDashboard)
+  Multiple handlers = middleware chain.
+
+RESPONSE METHODS:
+  res.json()      → Send JSON (used for API responses like add-product, delete)
+  res.render()    → Render EJS template with data (used for /dashboard, /login)
+  res.redirect()  → Redirect to another URL (used after logout → /login)
+  res.status()    → Set HTTP status code (res.status(401).json(...))
+  res.sendFile()  → Send a file directly (not used anymore, replaced by res.render)
+
+HANDLING EXCEPTIONS:
+  WHERE: index.js (Error-handling middleware at the bottom)
+  CODE:
+    app.use((err, req, res, next) => {
+        console.error('SERVER ERROR:', err.stack);
+        res.status(500).json({ message: 'Something went wrong!' });
+    });
+  HOW: Controllers call next(err) to pass errors here.
+  WHY: Prevents server from crashing, sends clean error response.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LECTURES 25-28: MIDDLEWARE (ALL TYPES) + BLOCKING vs NON-BLOCKING ✅ IMPLEMENTED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+MIDDLEWARE LIFECYCLE: request → middleware1 → middleware2 → route handler → response
+Each middleware MUST call next() to continue the chain.
+
+A. APPLICATION-LEVEL (runs on every request)
+   WHERE: index.js
+   CODE:
+     app.use((req, res, next) => {
+         console.log(`[${new Date().toLocaleTimeString()}] ${req.method} ${req.url}`);
+         next();
+     });
+
+B. ROUTER-LEVEL (runs on specific routes)
+   WHERE: routes/productRoutes.js
+   CODE:
+     const isAuthenticated = (req, res, next) => {
+         if (req.session.user) return next();
+         res.redirect('/login');
+     };
+     router.get('/dashboard', isAuthenticated, productController.getDashboard);
+
+C. THIRD-PARTY MIDDLEWARE:
+   WHERE: index.js
+   - express.json()         → Body parser for JSON (from express, replaces body-parser)
+   - express.urlencoded()   → Body parser for form data
+   - express.static()       → Serves static files
+   - express-session        → Session management
+   - multer                 → File upload handler
+   - dotenv                 → Loads .env variables
+
+D. ERROR-HANDLING MIDDLEWARE (4 parameters - must be last):
+   WHERE: index.js
+   CODE:
+     app.use((err, req, res, next) => {
+         console.error('SERVER ERROR:', err.stack);
+         res.status(500).json({ message: 'Something went wrong!' });
+     });
+
+BLOCKING vs NON-BLOCKING:
+  Blocking: fs.readFileSync() → Freezes server while reading. Used in Eval-1.
+  Non-Blocking: await Product.find() → Delegates to MongoDB driver. Server handles other requests meanwhile.
+  Node uses the Event Loop to manage this - it registers a callback and moves on.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LECTURES 29-32: SSR vs CSR, TEMPLATE ENGINES (EJS) ✅ IMPLEMENTED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CSR (EVAL-1 - old way):
+  - Server sends empty HTML + script.js
+  - Browser JS runs fetch('/products') to get JSON
+  - Browser builds DOM dynamically
+  - Slow first load, bad for SEO
+
+SSR (EVAL-2 - current way):
+  - Browser hits GET /dashboard
+  - Server fetches products from MongoDB
+  - EJS compiles the template with data embedded in it
+  - Server sends COMPLETE HTML to browser
+  - Faster first load, SEO friendly
+
+HOW WE SET UP EJS:
+  WHERE: index.js
+  CODE:
+    app.set('view engine', 'ejs');
+    app.set('views', path.join(__dirname, 'views'));
+
+HOW WE RENDER:
+  WHERE: controllers/productController.js → getDashboard()
+  CODE: res.render('dashboard', { username, products });
+  This tells EJS: "Take views/dashboard.ejs, inject {username, products}, send back HTML."
+
+EJS SYNTAX IN dashboard.ejs:
+  <%= products.length %>              → Outputs a value (escaped)
+  <%- JSON.stringify(p) %>            → Outputs raw HTML (unescaped, for onclick data)
+  <% products.forEach(p => { %>       → Runs JS code (loop)
+  <% }) %>                            → Closes the loop
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LECTURES 33-36: DATABASES, SQL vs NoSQL, MONGODB, MONGOOSE ✅ IMPLEMENTED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SQL vs NoSQL:
+  SQL → Tables, fixed schema, relational, ACID compliant (MySQL, PostgreSQL)
+  NoSQL → Documents (JSON-like), flexible schema, horizontal scaling (MongoDB)
+  WHY MongoDB: Our product data has optional fields, schema evolves fast → NoSQL better fit.
+
+CONNECTING MONGODB:
+  WHERE: config/db.js
+  CODE:
+    const mongoose = require('mongoose');
+    const connectDB = async () => {
+        await mongoose.connect(process.env.MONGO_URI);
+        console.log('MongoDB Connected to EasyShop... ✅');
+    };
+  WHY .env: We store MONGO_URI in .env so the password is not in the source code.
+  Called in index.js: connectDB();
+
+MONGOOSE ODM:
+  Schema → Blueprint: new mongoose.Schema({ name: String, price: Number, ... })
+  Model → Constructor: mongoose.model('Product', productSchema)
+
+OUR SCHEMAS:
+  models/User.js → { username: String (unique, required), password: String (required) }
+  models/Product.js → { name, category, price, stock, image, userId (ref: User), timestamps }
+
+MONGOOSE OPERATIONS in modules/inventory.js:
+  Product.find({ userId })                                    → Read (SELECT WHERE userId=...)
+  new Product({...}).save()                                   → Create (INSERT)
+  Product.findOneAndUpdate({_id, userId}, data, {new:true})  → Update (UPDATE WHERE _id AND userId)
+  Product.findOneAndDelete({ _id, userId })                   → Delete (DELETE WHERE _id AND userId)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LECTURES 37-40: SESSION MANAGEMENT, COOKIES, EXPRESS-SESSION ✅ IMPLEMENTED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+WHY NEEDED: HTTP is stateless. Without sessions, server forgets you between requests.
+
+COOKIES: Small pieces of data stored in browser. Sent automatically with every request.
+SESSION: Server stores user data. Sends browser a SESSION ID as a cookie.
+
+HOW WE IMPLEMENTED (index.js):
+  CODE:
+    const session = require('express-session');
+    app.use(session({
+        secret: 'easyshop-secret-key',  // Key to sign the session ID cookie
+        resave: false,                   // Don't save if nothing changed
+        saveUninitialized: false,        // Don't create session until data stored
+        cookie: { maxAge: 24*60*60*1000 } // Cookie expires in 1 day
+    }));
+
+LOGIN FLOW (controllers/authController.js):
+  1. User submits username + password
+  2. loginUser() verifies with bcrypt
+  3. On success: req.session.user = { id, username }
+  4. Server sets a cookie in browser with session ID
+  5. Browser sends that cookie on every future request
+  6. isAuthenticated reads req.session.user to verify login
+
+LOGOUT (controllers/authController.js):
+  req.session.destroy() → Clears server session → Browser cookie becomes invalid
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LECTURES 41-44: AUTHENTICATION (BCRYPT) + JWT CONCEPT ✅ BCRYPT IMPLEMENTED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+AUTHENTICATION vs AUTHORIZATION:
+  Authentication = WHO are you? (Login/Register with bcrypt)
+  Authorization = WHAT can you do? (isAuthenticated middleware)
+
+BCRYPT IMPLEMENTATION:
+  WHERE: modules/auth.js (service), called by controllers/authController.js
+
+  REGISTRATION (registerUser function):
+    1. Check if username already exists: User.findOne({ username })
+    2. Hash password: const hash = await bcrypt.hash(password, 10)
+       → Salt rounds = 10 → hashes 1024 times → very hard to brute-force
+    3. Save to DB: new User({ username, password: hash }).save()
+    WHY: Plain text passwords are dangerous. Bcrypt is one-way - cannot be reversed.
+
+  LOGIN (loginUser function):
+    1. Find user: await User.findOne({ username })
+    2. Compare: await bcrypt.compare(plainPassword, hashedPasswordInDB)
+       → Returns true/false. You CANNOT manually compare - bcrypt handles it internally.
+    3. If true: return { success: true, user: { id, username } }
+
+JWT (JSON Web Token) - Conceptual:
+  A stateless alternative to sessions.
+  Server signs a token (header.payload.signature) using a secret key.
+  Client stores token (localStorage) and sends it in Authorization header.
+  Server verifies signature on each request - no DB lookup needed.
+  Better for: Mobile apps, distributed systems, REST APIs.
+  We chose Sessions over JWT because: We have SSR (EJS) → sessions easier to use.
+
+PASSPORT.JS - Conceptual:
+  Authentication middleware for Node.js. Supports 500+ strategies (Local, Google OAuth, GitHub, etc.)
+  We implemented bcrypt manually for learning purposes.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LECTURES 45-48: SOCKET.IO - FULL DUPLEX COMMUNICATION ✅ IMPLEMENTED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+HTTP: Half-duplex. Client asks, server answers. Server CANNOT send unsolicited data.
+WebSockets / Socket.io: Full-duplex. Persistent 2-way connection. Server CAN push data anytime.
+
+SETUP (index.js):
+  const http = require('http');
+  const { Server } = require('socket.io');
+  const server = http.createServer(app);  // Wrap Express in HTTP server
+  const io = new Server(server);          // Attach Socket.io
+  app.set('io', io);                      // Share io with controllers
+
+SERVER EVENTS (index.js):
+  io.on('connection', socket => {
+      console.log('Client connected:', socket.id);
+      socket.on('disconnect', () => console.log('Disconnected'));
+  });
+
+EMIT FROM CONTROLLER (controllers/productController.js → sellProduct):
+  req.app.get('io').emit('stock-updated', { id, newStock });
+  → Broadcasts to ALL connected browser windows simultaneously
+
+CLIENT LISTENER (views/dashboard.ejs):
+  const socket = io();
+  socket.on('stock-updated', (data) => {
+      // Update stock number in the DOM without page refresh
+  });
+
+REAL-WORLD FLOW:
+  Cashier1 marks 5 units sold → POST /products/:id/sell
+  → MongoDB stock decremented → io.emit('stock-updated', { newStock: 45 })
+  → Cashier2's browser receives event → Their dashboard shows 45 automatically
+  → NO PAGE REFRESH NEEDED
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BONUS: MVC ARCHITECTURE (Extra concept implemented)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Model     → models/User.js, models/Product.js
+View      → views/login.ejs, views/dashboard.ejs
+Controller → controllers/authController.js, controllers/productController.js
+Router    → routes/authRoutes.js, routes/productRoutes.js
+
+REQUEST FLOW:
+Browser → index.js (middleware) → routes/*.js → controllers/*.js → modules/*.js → models/*.js → DB → Response
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LECTURE-WISE STATUS SUMMARY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Lectures 1-4   | Client-Server Architecture          | ✅ DONE | index.js + routes + controllers
+Lectures 5-8   | NodeJS Setup, fs module, dependency | ✅ DONE | package.json, require/exports chain
+Lectures 9-12  | NodeJS Advantages & Disadvantages   | ✅ DONE | Conceptual (explained above)
+Lectures 13-16 | HTTP module, Endpoints, NPM         | ✅ DONE | index.js (http.createServer), all routes
+Lectures 17-20 | Frameworks, Express.js              | ✅ DONE | express app, express.Router()
+Lectures 21-24 | Static files, Routing, Responses    | ✅ DONE | express.static, routes/*.js, res.render/json
+Lectures 25-28 | Middleware (all 4 types)             | ✅ DONE | index.js + productRoutes.js
+Lectures 29-32 | SSR vs CSR, EJS Templates           | ✅ DONE | views/*.ejs, res.render()
+Lectures 33-36 | Databases, MongoDB, Mongoose        | ✅ DONE | models/, config/db.js, modules/inventory.js
+Lectures 37-40 | Sessions, Cookies                   | ✅ DONE | express-session in index.js
+Lectures 41-44 | Bcrypt Auth, JWT concept            | ✅ DONE | modules/auth.js, controllers/authController.js
+Lectures 45-48 | Socket.io Real-time                 | ✅ DONE | index.js io setup, productController sellProduct

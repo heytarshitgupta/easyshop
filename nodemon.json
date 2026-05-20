@@ -1,0 +1,5 @@
+{
+    "watch": ["server.js", "src/"],
+    "ignore": ["src/public/", "scratch/", ".vscode/", "viva/", "*.md", "*.txt"],
+    "ext": "js,json,ejs"
+}

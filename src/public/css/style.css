@@ -1,0 +1,7 @@
+/* Global Styles Placeholder */
+:root {
+    --primary-font: 'Inter', sans-serif;
+}
+body {
+    font-family: var(--primary-font);
+}

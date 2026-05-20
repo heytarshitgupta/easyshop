@@ -1,0 +1,22 @@
+// This is your Prisma schema file for PostgreSQL
+// In Prisma v7+, the datasource URL is managed in prisma.config.ts — NOT here.
+// This schema runs ALONGSIDE the existing MongoDB/Mongoose setup — they are fully independent.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model SalesLog {
+  id          Int      @id @default(autoincrement())
+  shopId      String
+  shopName    String
+  productName String
+  quantity    Int
+  amount      Float
+  orderId     String
+  createdAt   DateTime @default(now())
+}

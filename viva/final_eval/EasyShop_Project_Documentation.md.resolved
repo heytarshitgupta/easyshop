@@ -1,0 +1,394 @@
+# 🛒 EasyShop — Complete Project Documentation
+
+> **Course:** BEE-1 | **Semester:** 4 | **Path:** `d:\SEM-4\BEE-1\EasyShop`
+
+---
+
+## 📌 What is EasyShop?
+
+**EasyShop** is a personalized, multi-user **inventory & catalogue management web application** built for small shop owners and businesses. It allows each registered seller to manage their product inventory — add products, track stock, record sales, get low-stock/expiry alerts, and even scan product images using Google Gemini AI to auto-fill product details.
+
+The project was built progressively across two evaluation cycles:
+- **Eval-1**: Used `fs` module + JSON files for storage, CSR with plain HTML/JS
+- **Eval-2**: Upgraded to MongoDB + Mongoose (persistent DB), SSR with EJS, full authentication, real-time updates via Socket.io, and AI integration
+
+---
+
+## 🏗️ Architecture: MVC Pattern
+
+```
+Browser
+  ↓ HTTP Request
+server.js (Entry Point)
+  ↓
+src/app.js (Middleware Stack + Route Mounting)
+  ↓
+routes/authRoutes.js  OR  routes/productRoutes.js
+  ↓
+middlewares/authMiddleware.js (isAuthenticated guard)
+  ↓
+controllers/authController.js  OR  controllers/productController.js
+  ↓
+services/auth.js  OR  services/inventory.js (Business Logic Layer)
+  ↓
+models/User.js  OR  models/Product.js (Mongoose Schemas)
+  ↓
+MongoDB Atlas (Cloud Database)
+  ↑
+res.render('view.ejs', data)  OR  res.json(data)
+  ↑
+Browser receives complete HTML (SSR) or JSON
+```
+
+---
+
+## 🔧 Full Tech Stack
+
+| Layer | Technology | Purpose |
+|---|---|---|
+| **Runtime** | Node.js (v18+) | JavaScript runtime (V8 engine) |
+| **Framework** | Express.js v5 | HTTP server, routing, middleware |
+| **Database** | MongoDB Atlas | Cloud NoSQL database |
+| **ODM** | Mongoose v9 | Object-Document Mapping for MongoDB |
+| **Template Engine** | EJS v5 | Server-Side Rendering (SSR) |
+| **Authentication** | bcrypt v6 | Password hashing (10 salt rounds) |
+| **Auth Strategy** | Passport.js + passport-local | Industry-standard auth middleware |
+| **Token Auth** | jsonwebtoken (JWT) | Stateless token generation |
+| **Session Mgmt** | express-session | Session-based login persistence |
+| **Real-time** | Socket.io v4 | WebSocket full-duplex communication |
+| **File Upload** | Multer v2 | Multipart form / image upload handling |
+| **Email** | Nodemailer v8 | OTP delivery via Gmail SMTP |
+| **AI** | Google Gemini API (`@google/genai`) | Product image analysis & auto-fill |
+| **Dev Tool** | Nodemon v3 | Auto-restart server on code changes |
+| **Env Vars** | dotenv | `.env` file loader |
+| **ID Gen** | UUID v13 | Unique identifiers (utility) |
+| **Frontend** | Vanilla JS + CSS | Dashboard interactions |
+| **HTTP Layer** | Node.js `http` module | Wraps Express for Socket.io support |
+
+---
+
+## 📁 Project Folder Structure
+
+```
+EasyShop/
+├── server.js               ← Entry point — starts the HTTP server
+├── package.json            ← Dependencies & npm scripts
+├── .env                    ← Environment secrets (MONGO_URI, GEMINI_API_KEY, etc.)
+├── nodemon.json            ← Nodemon config for auto-restart
+│
+├── src/
+│   ├── app.js              ← Express app setup, middleware stack, route mounting
+│   │
+│   ├── config/
+│   │   ├── db.js           ← MongoDB connection (mongoose.connect)
+│   │   └── passport.js     ← Passport LocalStrategy + serialize/deserialize
+│   │
+│   ├── models/
+│   │   ├── User.js         ← Mongoose User schema
+│   │   └── Product.js      ← Mongoose Product schema
+│   │
+│   ├── controllers/
+│   │   ├── authController.js     ← All auth logic (login, register, OTP, reset)
+│   │   └── productController.js  ← All product + profile logic + AI scan
+│   │
+│   ├── services/
+│   │   ├── auth.js         ← registerUser, loginUser (bcrypt hashing)
+│   │   └── inventory.js    ← getProducts, saveProduct, updateProduct, deleteProduct
+│   │
+│   ├── routes/
+│   │   ├── authRoutes.js   ← Auth endpoints (login, register, OTP flows)
+│   │   └── productRoutes.js← Product endpoints + Multer + isAuthenticated guard
+│   │
+│   ├── middlewares/
+│   │   ├── authMiddleware.js   ← isAuthenticated (session guard)
+│   │   └── errorMiddleware.js  ← Global 4-param error handler
+│   │
+│   ├── validators/
+│   │   └── userValidator.js    ← validateRegistration (username/email/password check)
+│   │
+│   ├── utils/
+│   │   └── cloudinary.js       ← Placeholder for future Cloudinary integration
+│   │
+│   ├── views/
+│   │   ├── login.ejs       ← Login + Signup page (SSR, single page with JS tabs)
+│   │   ├── dashboard.ejs   ← Main inventory dashboard (massive file, 62KB)
+│   │   ├── profile.ejs     ← User profile page with stats
+│   │   ├── onboarding.ejs  ← Post-signup business details setup
+│   │   └── partials/       ← Reusable EJS partials
+│   │
+│   └── public/
+│       ├── css/            ← Stylesheets
+│       ├── js/             ← Client-side scripts
+│       └── images/         ← Uploaded product images (served statically)
+│
+├── controllers/
+│   └── productController.js  ← (Legacy root-level copy from early dev)
+│
+├── tests/
+│   ├── product.test.js     ← (Placeholder)
+│   └── user.test.js        ← (Placeholder)
+│
+└── viva/                   ← Theory + viva preparation notes
+    ├── theory.txt
+    ├── theory_final.txt
+    ├── viva_notes.txt
+    ├── viva_notes1.txt
+    ├── viva_complete_guide.html
+    └── viva_complete_guide.md.resolved
+```
+
+---
+
+## ⚙️ Environment Variables (`.env`)
+
+| Variable | Value |
+|---|---|
+| `PORT` | `3000` |
+| `MONGO_URI` | MongoDB Atlas connection string (EasyShop DB) |
+| `GEMINI_API_KEY` | Google Gemini AI API key |
+| `EMAIL_USER` | Gmail address for Nodemailer |
+| `EMAIL_PASS` | Gmail App Password (not the real Gmail password) |
+| `SESSION_SECRET` | Session signing secret (fallback in code) |
+| `JWT_SECRET` | JWT signing secret (fallback in code) |
+
+---
+
+## ✅ Features Implemented
+
+### 🔐 Authentication System
+| Feature | Details |
+|---|---|
+| **Register** | Username + email + password. Validated before saving. Password hashed with bcrypt (10 rounds) |
+| **Login** | Username + password → bcrypt.compare → session + JWT token created |
+| **OTP Signup** | 4-digit OTP sent to email via Nodemailer. If no email configured, printed to terminal (mock mode) |
+| **OTP Login** | Login without password — OTP sent to registered email |
+| **Forgot Password** | 3-step flow: send OTP → verify OTP → reset password (bcrypt re-hash) |
+| **Logout** | `req.session.destroy()` + `res.clearCookie('connect.sid')` → redirect to `/login` |
+| **Auth Guard** | `isAuthenticated` middleware on all protected routes — checks `req.session.user` |
+| **Passport.js** | `LocalStrategy` configured with `serializeUser` / `deserializeUser` |
+| **JWT** | Generated on every login — returned to client for potential localStorage storage |
+| **Session** | `express-session` with 1-day cookie expiry |
+
+### 🛍️ Product Inventory Management (CRUD)
+| Feature | Details |
+|---|---|
+| **Add Product** | Name, price, stock, category, description, image, MFG date, expiry date, low-stock threshold |
+| **Edit Product** | Full update via `PUT /products/:id`. Image can be changed or kept existing |
+| **Delete Product** | `DELETE /products/:id`. Secure — only owner can delete |
+| **View Products** | Dashboard SSR renders all user's products. Also available as JSON via `GET /products` |
+| **Sell Product** | `POST /products/:id/sell` — deducts stock, increments `sold` count, emits Socket.io event |
+| **Image Upload** | Multer saves uploaded image to `public/images/` with timestamp-prefixed filename |
+| **Category Support** | Grocery, Spices, Dairy, Instant Food, Snacks, Beverages, TeaCoffee, Chocolates, PersonalCare, Cleaning, Pharma, Stationery, Electronics, General |
+
+### 📊 Dashboard Features
+| Feature | Details |
+|---|---|
+| **Smart Notifications** | Auto-computed: low stock warning (≤ threshold), out-of-stock alert, expiry warning (< 7 days), expired alert |
+| **Real-time Stock** | Socket.io: when any client sells, all connected dashboards update stock count without refresh |
+| **Inventory Stats** | Profile page shows: total products, total inventory count, total stock value (price × stock), total sold |
+| **SSR Rendering** | Dashboard fully rendered server-side via EJS — data embedded before HTML sent |
+
+### 🤖 AI-Powered Product Scan
+| Feature | Details |
+|---|---|
+| **Gemini Vision** | Upload product image → Google Gemini 2.5 Flash analyzes it → returns name, price, category as JSON |
+| **Auto-fill** | AI response auto-fills the "Add Product" form |
+| **Graceful Fallback** | If API key missing or quota exceeded (429/503), returns mock response. Uploaded image is still saved |
+| **Prompt Engineering** | Strict JSON-only output prompt with category list and INR pricing |
+
+### 👤 User Profile
+| Feature | Details |
+|---|---|
+| **Business Details** | Category, GST No., address, business description — set during onboarding, editable in profile |
+| **Onboarding Flow** | Post-registration page captures business details before going to dashboard |
+| **Password Update** | OTP-secured password change from within profile page |
+| **Stats View** | Total products, inventory value, items sold shown on profile |
+
+---
+
+## 🌐 API Routes Map
+
+### Auth Routes (`/`)
+| Method | Endpoint | Handler | Description |
+|---|---|---|---|
+| GET | `/login` | `loginPage` | Render login/signup page |
+| POST | `/register` | `register` | Direct register (no OTP) |
+| POST | `/send-otp` | `sendOtp` | Send OTP for signup |
+| POST | `/verify-otp` | `verifyOtpAndRegister` | Verify OTP & create account |
+| POST | `/send-login-otp` | `sendLoginOtp` | Send OTP for passwordless login |
+| POST | `/verify-login-otp` | `verifyLoginOtp` | Verify & login via OTP |
+| POST | `/login` | `login` | Standard password login |
+| POST | `/forgot-password/send-otp` | `sendForgotOtp` | Send password reset OTP |
+| POST | `/forgot-password/verify-otp` | `verifyForgotOtp` | Verify reset OTP |
+| POST | `/forgot-password/reset` | `resetPassword` | Set new password |
+| POST | `/logout` | `logout` | Destroy session & redirect |
+
+### Product Routes (`/`) — all protected by `isAuthenticated`
+| Method | Endpoint | Handler | Description |
+|---|---|---|---|
+| GET | `/dashboard` | `getDashboard` | SSR: render dashboard with products + notifications |
+| GET | `/profile` | `getProfile` | SSR: render user profile with stats |
+| POST | `/profile/update` | `updateProfile` | Update business details |
+| POST | `/profile/send-password-otp` | `sendProfilePasswordOtp` | OTP for in-profile password change |
+| POST | `/profile/update-password` | `updateProfilePassword` | Verify OTP & update password |
+| GET | `/onboarding` | `getOnboarding` | Render onboarding setup page |
+| POST | `/onboarding` | `postOnboarding` | Save onboarding data → redirect dashboard |
+| GET | `/products` | `getProducts` | JSON list of user's products |
+| POST | `/add-product` | `addProduct` | Add new product (with image upload) |
+| POST | `/analyze-image` | `analyzeImage` | AI scan — upload image → Gemini response |
+| PUT | `/products/:id` | `updateProduct` | Edit existing product |
+| POST | `/products/:id/sell` | `sellProduct` | Record sale, emit Socket.io event |
+| DELETE | `/products/:id` | `deleteProduct` | Delete product (owner-only) |
+
+---
+
+## 🗄️ Database Models
+
+### User Schema (`models/User.js`)
+```js
+{
+  username:            String (required, unique, trimmed)
+  email:               String (required, unique, lowercase)
+  password:            String (required — bcrypt hashed)
+  businessCategory:    String (default: 'General')
+  otherCategory:       String (default: '')
+  gstNo:               String (default: '')
+  address:             String (default: '')
+  businessDescription: String (default: '')
+  createdAt:           Date (auto — timestamps: true)
+  updatedAt:           Date (auto — timestamps: true)
+}
+```
+
+### Product Schema (`models/Product.js`)
+```js
+{
+  name:              String (required, trimmed)
+  category:          String (required, default: 'General')
+  description:       String (default: '')
+  price:             Number (required, min: 0)
+  stock:             Number (required, min: 0)
+  lowStockThreshold: Number (default: 5)
+  image:             String (default: '/images/default.jpg')
+  sold:              Number (default: 0)
+  expiryDate:        Date (default: null)
+  mfgDate:           Date (default: null)
+  userId:            ObjectId (ref: 'User', required) ← Personalization key
+  createdAt:         Date (auto)
+  updatedAt:         Date (auto)
+}
+```
+
+---
+
+## 🔄 Middleware Stack (in order, from `app.js`)
+
+1. `express.json()` — Parse JSON request bodies
+2. `express.urlencoded({ extended: true })` — Parse form data
+3. `express.static(public/)` — Serve static files (images, CSS, JS)
+4. `express-session(...)` — Session management with 1-day cookie
+5. **Global Request Logger** — `app.use((req,res,next) => console.log(...))` — Application-level
+6. `passport.initialize()` — Init Passport
+7. `passport.session()` — Passport reads session
+8. Route handlers (`authRoutes`, `productRoutes`)
+9. `errorMiddleware` — Global 4-param error handler (must be last)
+
+### Route-level Middleware
+- **`isAuthenticated`** — Checks `req.session.user`, else redirects to `/login`
+- **`upload.single('image')`** (Multer) — Handles image file on add/edit/scan routes
+- **`validateRegistration`** — Checks username ≥ 3 chars, valid email, password ≥ 6 chars
+
+---
+
+## 📡 Real-Time: Socket.io Flow
+
+```
+Cashier A clicks "Sell 5 units"
+  → POST /products/:id/sell
+  → inventory.updateProduct(id, { stock: old-5, sold: old+5 })
+  → req.app.get('io').emit('stock-updated', { id, newStock: 45 })
+  → ALL connected clients receive event
+  → dashboard.ejs: socket.on('stock-updated', data => update DOM)
+  → Cashier B's dashboard shows 45 WITHOUT page refresh
+```
+
+**Setup in `app.js`:**
+```js
+const server = http.createServer(app);
+const io = new Server(server);
+app.set('io', io);  // Makes io accessible in controllers via req.app.get('io')
+```
+
+---
+
+## 🧪 Concepts Covered (Lecture-wise)
+
+| Lectures | Concept | Implementation |
+|---|---|---|
+| 1–4 | Client-Server Architecture | Browser ↔ Express on port 3000 |
+| 5–8 | Node.js Setup, `fs` module, `require`/`module.exports` | Eval-1 used fs; Eval-2 uses MongoDB. Multer handles files |
+| 9–12 | Node.js Advantages & Disadvantages | Non-blocking `await`, NPM ecosystem, event-driven |
+| 13–16 | HTTP module, Endpoints, NPM | `http.createServer(app)`, full REST API, `package.json` |
+| 17–20 | Frameworks, Express.js | `express()`, `express.Router()`, full app |
+| 21–24 | Static files, Routing, Response methods | `express.static()`, GET/POST/PUT/DELETE, `res.render/json/redirect` |
+| 25–28 | Middleware (all 4 types) + Blocking vs Non-blocking | Logger, isAuthenticated, express.json, errorMiddleware |
+| 29–32 | SSR vs CSR, EJS Template Engine | `res.render('dashboard', {products})`, `<%= %>`, `<% %>` |
+| 33–36 | Databases, SQL vs NoSQL, MongoDB, Mongoose | Atlas DB, User & Product schemas, CRUD operations |
+| 37–40 | Sessions, Cookies, `express-session` | Login sets `req.session.user`, logout destroys it |
+| 41–44 | bcrypt, JWT, Passport.js | bcrypt.hash/compare, jwt.sign, LocalStrategy |
+| 45–48 | Socket.io, Full-Duplex Communication | Real-time stock sync on sell event |
+| Bonus | MVC Architecture | Models / Views / Controllers / Routes fully separated |
+| Bonus | OTP Email Flow | Nodemailer with 3 flows: signup, login, forgot password |
+| Bonus | AI Integration | Google Gemini 2.5 Flash for product image recognition |
+
+---
+
+## ⚠️ Corrections to Viva Folder
+
+> The viva notes are **mostly accurate** but contain a few outdated/incorrect points:
+
+| Issue | What Notes Say | What Actually Exists |
+|---|---|---|
+| **File paths** | Notes reference `modules/auth.js` and `modules/inventory.js` | Actual path is `services/auth.js` and `services/inventory.js` |
+| **Entry point** | Notes say `index.js` is entry point | Actual entry point is `server.js`, which imports from `src/app.js` |
+| **Cloudinary** | Notes mention Cloudinary as implemented | `utils/cloudinary.js` is only a **placeholder stub**, not actually connected |
+| **JWT** | Notes say "We chose Sessions over JWT" | Both are implemented — Session for SSR auth guard, JWT token also generated on every login |
+| **Eval-1 fs files** | Notes say we used `data/products.json` | No `data/` folder exists in current project — fully migrated to MongoDB |
+| **Test files** | `tests/` folder exists | Both `product.test.js` and `user.test.js` are empty stubs (8 bytes each) |
+| **`@google/genai` version** | Not mentioned in notes | Using `^1.50.1` with `gemini-2.5-flash` model |
+| **Gemini model** | Not mentioned | Uses `gemini-2.5-flash` (not `gemini-pro-vision`) |
+| **UUID package** | Not mentioned | Installed but not actively used in routes (utility only) |
+
+---
+
+## 🚀 How to Run
+
+```bash
+# Install dependencies
+npm install
+
+# Start development server (with auto-restart)
+npm run dev
+
+# Or production
+npm start
+```
+
+Server runs at: **http://localhost:3000**
+
+- `/` → Redirects to `/dashboard` (if logged in) or `/login`
+- Log in or register → `/dashboard` (your personalized inventory)
+
+---
+
+## 📊 Project Size Summary
+
+| File | Size |
+|---|---|
+| `dashboard.ejs` | 62 KB (largest file — rich UI) |
+| `profile.ejs` | 27 KB |
+| `viva_notes1.txt` | 27 KB |
+| `viva_complete_guide.html` | 38 KB |
+| `login.ejs` | 19 KB |
+| `productController.js` (src) | 12 KB |
+| `authController.js` | 8.8 KB |

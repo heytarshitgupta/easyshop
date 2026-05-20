@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <%# EJS Tag: This comment is processed on the server, not sent to browser %>
+    <title>EasyShop | <%= pageTitle %></title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="/js/theme.js"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg: #0a0a0f; --surface: #13131a; --surface2: #1c1c27;
+            --border: rgba(255,255,255,0.07); --primary: #6c63ff;
+            --primary-glow: rgba(108,99,255,0.25); --accent: #00e5ff;
+            --green: #00e676; --red: #ff4f4f; --text: #f0f0ff; --muted: #7b7b9a;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background-image: radial-gradient(ellipse at 70% 20%, rgba(108,99,255,0.12), transparent 55%), radial-gradient(ellipse at 20% 80%, rgba(0,229,255,0.07), transparent 50%); }
+
+        .auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 48px 40px; width: 100%; max-width: 420px; box-shadow: 0 40px 80px rgba(0,0,0,0.5); }
+        .auth-logo { text-align: center; margin-bottom: 40px; }
+        .auth-logo h1 { font-size: 2.4rem; font-weight: 900; letter-spacing: -2px; }
+        .auth-logo h1 span { color: var(--primary); }
+        .auth-logo .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 8px; }
+
+        <%# EJS: Inject server-side error message styles if error exists %>
+        <% if (error) { %>
+        .server-msg { background: rgba(255,79,79,0.1); border: 1px solid rgba(255,79,79,0.3); color: var(--red); padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 16px; text-align: center; }
+        <% } %>
+
+        .input-group { margin-bottom: 16px; }
+        .input-group label { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .input-group input { width: 100%; padding: 14px 16px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-size: 0.95rem; font-family: 'Inter', sans-serif; transition: border-color 0.2s, box-shadow 0.2s; outline: none; }
+        .input-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+        .input-group input::placeholder { color: var(--muted); }
+
+        .auth-btn { width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 12px; font-size: 0.95rem; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.2s; margin-top: 8px; }
+        .auth-btn:hover { background: #7c75ff; transform: translateY(-1px); box-shadow: 0 8px 24px var(--primary-glow); }
+
+        .divider { text-align: center; margin: 20px 0; color: var(--muted); font-size: 0.8rem; position: relative; }
+        .divider::before, .divider::after { content: ''; position: absolute; top: 50%; width: 38%; height: 1px; background: var(--border); }
+        .divider::before { left: 0; } .divider::after { right: 0; }
+
+        .switch-link { text-align: center; font-size: 0.88rem; color: var(--muted); }
+        .switch-link span { color: var(--primary); cursor: pointer; font-weight: 600; }
+        .switch-link span:hover { text-decoration: underline; }
+        #msg { text-align: center; margin-top: 16px; font-size: 0.85rem; font-weight: 600; min-height: 20px; transition: all 0.3s; }
+        .token-display { margin-top: 12px; padding: 10px; background: rgba(0,229,255,0.06); border: 1px solid rgba(0,229,255,0.15); border-radius: 8px; font-size: 0.7rem; color: var(--accent); word-break: break-all; display: none; }
+        .back-link{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:0.8rem;font-weight:600;margin-bottom:16px;transition:color 0.2s;}
+        .back-link:hover{color:var(--primary);}
+        #themeToggleBtn{position:fixed;top:16px;right:16px;width:38px;height:38px;border-radius:10px;background:var(--surface);border:1px solid var(--border);cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s;z-index:100;}
+        #themeToggleBtn:hover{border-color:var(--primary);}
+    </style>
+</head>
+<body>
+<button id="themeToggleBtn" onclick="toggleTheme()">🌙</button>
+<div class="auth-card">
+    <a href="/" class="back-link">← Back to Home</a>
+    <div class="auth-logo">
+        <h1><span>EASY</span>SHOP</h1>
+        <%# EJS Tag: Server renders this subtitle dynamically %>
+        <p class="subtitle" id="authSubtitle"><%= subtitle %></p>
+    </div>
+
+    <%# EJS Conditional: Only show server-side error if one was passed %>
+    <% if (error) { %>
+        <div class="server-msg">⚠️ <%= error %></div>
+    <% } %>
+
+    <div class="input-group">
+        <label>Business Name (Username)</label>
+        <input type="text" id="username" placeholder="e.g. Balaji General Store" autocomplete="username">
+    </div>
+    <div class="input-group" id="emailGroup" style="display: none;">
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="e.g. you@gmail.com" autocomplete="email">
+    </div>
+
+    <div class="input-group" id="passGroup">
+        <label>Password</label>
+        <div style="position: relative;">
+            <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" style="padding-right: 40px;">
+            <span onclick="togglePassword()" style="position: absolute; right: 15px; top: 12px; cursor: pointer; filter: grayscale(1); opacity: 0.7;">👁️</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 8px;">
+            <span onclick="toggleForgotPassword()" id="forgotPassText" style="font-size: 0.75rem; color: var(--muted); cursor: pointer;">Forgot Password?</span>
+            <span onclick="toggleLoginMethod()" id="otpLoginText" style="font-size: 0.75rem; color: var(--primary); cursor: pointer; font-weight: 600;">Sign in with OTP instead</span>
+        </div>
+    </div>
+    
+    <div class="input-group" id="otpGroup" style="display:none;">
+        <label>Enter 4-Digit OTP</label>
+        <input type="text" id="otp" placeholder="e.g. 1234" maxlength="4" style="letter-spacing: 4px; font-weight: 800; text-align: center;">
+    </div>
+
+    <div class="input-group" id="newPassGroup" style="display:none;">
+        <label>New Password</label>
+        <input type="password" id="newPassword" placeholder="Enter new password">
+    </div>
+
+    <button class="auth-btn" id="mainBtn" onclick="handleAuth()">Sign In to Dashboard</button>
+    <button class="auth-btn" id="backToLoginBtn" onclick="resetToLogin()" style="display:none; background: transparent; border: 1px solid var(--border); margin-top: 10px;">Back to Login</button>
+    <p id="msg"></p>
+
+    <%# EJS: Show JWT token display area (demonstrates token creation) %>
+    <div class="token-display" id="tokenDisplay">
+        <strong>🔑 JWT Token (for viva demo):</strong><br>
+        <span id="tokenValue"></span>
+    </div>
+
+    <div class="divider">or</div>
+    <div class="switch-link" id="switchLinkContainer">
+        <p id="toggleText">New here? <span onclick="toggleMode()">Create an Account</span></p>
+    </div>
+
+    <%# EJS: Server tells client what mode to start in %>
+    <script>
+        // SSR data injection: server passes mode to client via EJS
+        const initialMode = '<%= mode %>';
+        let isLogin = initialMode !== 'register';
+        let otpMode = false;
+        let loginWithOtp = false;
+        let forgotPassMode = false;
+        let forgotPassOtpSent = false;
+        let forgotPassOtpVerified = false;
+    </script>
+</div>
+
+<script>
+    function togglePassword() {
+        const pass = document.getElementById('password');
+        pass.type = pass.type === 'password' ? 'text' : 'password';
+    }
+
+    function toggleLoginMethod() {
+        loginWithOtp = !loginWithOtp;
+        otpMode = false;
+        document.getElementById('otpGroup').style.display = 'none';
+        
+        if (loginWithOtp) {
+            document.getElementById('passGroup').style.display = 'none';
+            document.getElementById('mainBtn').innerText = 'Send Login OTP';
+            document.getElementById('otpLoginText').style.display = 'none'; // Hide in OTP mode
+        } else {
+            document.getElementById('passGroup').style.display = 'block';
+            document.getElementById('mainBtn').innerText = 'Sign In to Dashboard';
+            document.getElementById('otpLoginText').style.display = 'inline';
+        }
+    }
+
+    function resetToLogin() {
+        forgotPassMode = false;
+        forgotPassOtpSent = false;
+        forgotPassOtpVerified = false;
+        isLogin = true;
+        otpMode = false;
+        loginWithOtp = false;
+        
+        document.getElementById('emailGroup').style.display = 'none';
+        document.getElementById('passGroup').style.display = 'block';
+        document.getElementById('otpGroup').style.display = 'none';
+        document.getElementById('newPassGroup').style.display = 'none';
+        
+        document.getElementById('authSubtitle').innerText = 'Your Personalized Business Catalogue';
+        document.getElementById('mainBtn').innerText = 'Sign In to Dashboard';
+        document.getElementById('backToLoginBtn').style.display = 'none';
+        document.getElementById('switchLinkContainer').style.display = 'block';
+        document.getElementById('msg').innerText = '';
+    }
+
+    function toggleForgotPassword() {
+        forgotPassMode = true;
+        isLogin = false;
+        
+        document.getElementById('passGroup').style.display = 'none';
+        document.getElementById('emailGroup').style.display = 'none'; // We only need username for forgot pass lookup initially
+        
+        document.getElementById('authSubtitle').innerText = 'Reset your password';
+        document.getElementById('mainBtn').innerText = 'Send Reset OTP';
+        document.getElementById('backToLoginBtn').style.display = 'block';
+        document.getElementById('switchLinkContainer').style.display = 'none';
+        document.getElementById('msg').innerText = '';
+    }
+
+    function toggleMode() {
+        isLogin = !isLogin;
+        otpMode = false; // Reset OTP mode
+        loginWithOtp = false;
+        
+        document.getElementById('otpGroup').style.display = 'none';
+        document.getElementById('emailGroup').style.display = isLogin ? 'none' : 'block';
+        
+        document.getElementById('passGroup').style.display = 'block';
+        document.getElementById('otpLoginText').style.display = isLogin ? 'inline' : 'none';
+        document.getElementById('forgotPassText').style.display = isLogin ? 'inline' : 'none';
+        
+        document.getElementById('authSubtitle').innerText = isLogin ? 'Your Personalized Business Catalogue' : 'Join EasyShop today';
+        document.getElementById('mainBtn').innerText = isLogin ? 'Sign In to Dashboard' : 'Send OTP';
+        document.getElementById('toggleText').innerHTML = isLogin
+            ? 'New here? <span onclick="toggleMode()">Create an Account</span>'
+            : 'Already a member? <span onclick="toggleMode()">Sign In</span>';
+        document.getElementById('msg').innerText = '';
+        document.getElementById('tokenDisplay').style.display = 'none';
+    }
+
+    async function handleAuth() {
+        const username = document.getElementById('username').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const msg = document.getElementById('msg');
+
+        if (!username && !forgotPassMode) {
+            msg.style.color = '#ff4f4f';
+            msg.innerText = 'Please enter your username!';
+            return;
+        }
+
+        // --- FORGOT PASSWORD FLOW ---
+        if (forgotPassMode) {
+            if (!forgotPassOtpSent) {
+                // Step 1: Send OTP
+                try {
+                    const res = await fetch('/seller/forgot-password/send-otp', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username })
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        forgotPassOtpSent = true;
+                        document.getElementById('otpGroup').style.display = 'block';
+                        document.getElementById('mainBtn').innerText = 'Verify OTP';
+                        msg.style.color = '#00e676';
+                        msg.innerText = '✓ ' + data.message;
+                    } else {
+                        msg.style.color = '#ff4f4f';
+                        msg.innerText = data.message;
+                    }
+                } catch (err) { msg.style.color = '#ff4f4f'; msg.innerText = 'Server error'; }
+                return;
+            } else if (!forgotPassOtpVerified) {
+                // Step 2: Verify OTP
+                const otp = document.getElementById('otp').value.trim();
+                try {
+                    const res = await fetch('/seller/forgot-password/verify-otp', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ otp })
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        forgotPassOtpVerified = true;
+                        document.getElementById('otpGroup').style.display = 'none';
+                        document.getElementById('newPassGroup').style.display = 'block';
+                        document.getElementById('mainBtn').innerText = 'Update Password';
+                        msg.style.color = '#00e676';
+                        msg.innerText = '✓ OTP Verified! Enter your new password.';
+                    } else {
+                        msg.style.color = '#ff4f4f';
+                        msg.innerText = data.message;
+                    }
+                } catch (err) { msg.style.color = '#ff4f4f'; msg.innerText = 'Server error'; }
+                return;
+            } else {
+                // Step 3: Update Password
+                const newPassword = document.getElementById('newPassword').value;
+                if (!newPassword) { msg.style.color = '#ff4f4f'; msg.innerText = 'Please enter a new password'; return; }
+                try {
+                    const res = await fetch('/seller/forgot-password/reset', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ newPassword })
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        msg.style.color = '#00e676';
+                        msg.innerText = '✓ ' + data.message;
+                        setTimeout(() => resetToLogin(), 2000);
+                    } else {
+                        msg.style.color = '#ff4f4f';
+                        msg.innerText = data.message;
+                    }
+                } catch (err) { msg.style.color = '#ff4f4f'; msg.innerText = 'Server error'; }
+                return;
+            }
+        }
+
+        if ((!isLogin && !email) || (!password && !loginWithOtp && isLogin) || (!password && !isLogin)) {
+            msg.style.color = '#ff4f4f';
+            msg.innerText = 'Please fill in required fields!';
+            return;
+        }
+
+        // --- SIGNUP OTP OR LOGIN OTP SENDING ---
+        if ((!isLogin && !otpMode) || (isLogin && loginWithOtp && !otpMode)) {
+            const endpoint = isLogin ? '/seller/send-login-otp' : '/seller/send-otp';
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password })
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    otpMode = true;
+                    document.getElementById('otpGroup').style.display = 'block';
+                    document.getElementById('passGroup').style.display = 'none';
+                    document.getElementById('mainBtn').innerText = isLogin ? 'Verify OTP & Login' : 'Verify OTP & Register';
+                    msg.style.color = '#00e676';
+                    msg.innerText = '✓ ' + data.message;
+                } else {
+                    msg.style.color = '#ff4f4f';
+                    msg.innerText = data.message || 'Error sending OTP';
+                }
+            } catch (err) {
+                msg.style.color = '#ff4f4f';
+                msg.innerText = 'Server unreachable!';
+            }
+            return;
+        }
+
+        // --- VERIFYING OTP OR STANDARD LOGIN ---
+        let endpoint = isLogin ? (loginWithOtp ? '/seller/verify-login-otp' : '/seller/login') : '/seller/verify-otp';
+        let payload = {};
+        
+        if (isLogin && !loginWithOtp) payload = { username, password };
+        else payload = { otp: document.getElementById('otp').value.trim() };
+
+        if (otpMode && !payload.otp) {
+            msg.style.color = '#ff4f4f';
+            msg.innerText = 'Please enter the OTP!';
+            return;
+        }
+
+        try {
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                msg.style.color = '#00e676';
+                if (data.token) {
+                    document.getElementById('tokenValue').innerText = data.token;
+                    document.getElementById('tokenDisplay').style.display = 'block';
+                    localStorage.setItem('jwtToken', data.token);
+                }
+                
+                if (isLogin) {
+                    msg.innerText = '✓ Welcome back! Loading your shop...';
+                    setTimeout(() => window.location.href = '/seller/dashboard', 1200);
+                } else {
+                    msg.innerText = '✓ Account created! Getting things ready...';
+                    setTimeout(async () => {
+                        const loginRes = await fetch('/seller/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ username, password })
+                        });
+                        if (loginRes.ok) window.location.href = data.redirect || '/seller/onboarding';
+                    }, 1400);
+                }
+            } else {
+                msg.style.color = '#ff4f4f';
+                msg.innerText = data.message || data.error || 'Something went wrong';
+            }
+        } catch (err) {
+            msg.style.color = '#ff4f4f';
+            msg.innerText = 'Server unreachable!';
+        }
+    }
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAuth(); });
+</script>
+</body>
+</html>

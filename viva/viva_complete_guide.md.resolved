@@ -1,0 +1,625 @@
+# 🎓 EasyShop — Complete Viva Guide
+> Har question ka pehle theory, phir **tumhare project ka exact code** se example.
+
+---
+
+## 📌 TABLE OF CONTENTS
+1. [MVC Pattern — Full Theory + Flow](#mvc)
+2. [What is a Module, Service, Controller, Router, API](#terms)
+3. [What is an Endpoint](#endpoint)
+4. [Why MVC is Important](#why-mvc)
+5. [Update User API — Full Explanation](#update-user)
+6. [Payload & Signature in JWT](#jwt-payload)
+7. [JWT — Full Process: Token Generation to Connecting](#jwt-full)
+8. [bcrypt — Why & How](#bcrypt)
+9. [How Many APIs in Your Project](#apis-count)
+10. [Core Modules vs Node Modules](#modules)
+11. [EJS vs JSX — Why HTML/EJS used](#ejs-vs-jsx)
+12. [What is in Model / View / Controller](#mvc-parts)
+13. [Why Logic Should NOT be in Router](#logic-in-router)
+
+---
+
+## 1. 🏗️ MVC Pattern — Full Theory + Flow {#mvc}
+
+### Theory
+MVC = **Model → View → Controller**
+
+It is a **design pattern** — ek tarika jo batata hai ki code kaise organize karo.
+
+```
+REQUEST → Router → Controller → Service → Model → DB
+                                                    ↓
+RESPONSE ← View ← Controller ←──────────── Data ←──
+```
+
+### EasyShop Flow — Complete Journey (Signup → Login → Dashboard)
+Yeh ek complete flow hai jab naya user aata hai:
+
+**Step 1: User Signup Karta Hai**
+1. Browser → POST `/register` (form submit hota hai)
+2. `authRoutes.js` → `router.post('/register', validateRegistration, authController.register)`
+3. `authController.js` → `register()` function chalta hai
+4. `auth.js` (Service) → `registerUser(username, email, password)` call hota hai
+5. `bcrypt.hash()` chalta hai password secure karne ke liye
+6. `User.js` (Model) → MongoDB mein naya user save hota hai (`newUser.save()`)
+7. Controller → `res.status(201).json(...)` success message bhejta hai
+
+**Step 2: User Login Karta Hai**
+1. Browser → POST `/login`
+2. `authRoutes.js` → `router.post('/login', authController.login)`
+3. `authController.js` → `login()` chalta hai
+4. `auth.js` (Service) → `loginUser()` call hota hai jo DB se user check karta hai aur `bcrypt.compare()` se password verify karta hai
+5. Controller → `req.session.user = result.user` (Session set ho gaya, user logged in hai)
+6. Controller → `jwt.sign()` se token generate karta hai (as payload)
+7. Controller → `res.json()` success bhejta hai.
+
+**Step 3: User Dashboard Pe Jata Hai**
+1. Browser → GET `/dashboard`
+2. `productRoutes.js` → `router.get('/dashboard', isAuthenticated, productController.getDashboard)`
+3. `authMiddleware.js` (`isAuthenticated`) → Check karta hai `req.session.user` hai ya nahi (Agar nahi to login pe bhej dega)
+4. `productController.js` → `getDashboard()` function chalta hai
+5. `inventory.js` (Service) → `getProducts(req.session.user.id)` call karta hai 
+6. `Product.js` (Model) → MongoDB se us specific user ke saare products laata hai
+7. Controller → `res.render('dashboard', { products })` — Data ko EJS template mein bhejta hai
+8. View (`dashboard.ejs`) → Server side pe HTML compile hoti hai
+9. Browser → User ko apna Dashboard (HTML page) dikhta hai
+
+---
+
+## 2. 📚 Core Terms Explained {#terms}
+
+### 🔷 Module
+**Theory:** Module = ek independent JS file jisko `require()` se kisi bhi jagah use kar sakte ho.
+
+**Tumhare project mein:**
+```js
+// auth.js is a module
+module.exports = { registerUser, loginUser };
+
+// Use kiya authController.js mein
+const auth = require('../services/auth');
+```
+
+---
+
+### 🔷 Service
+**Theory:** Service = Business logic ka ghar. Controller sirf call karta hai, actual kaam service karta hai. Ye database se seedha baat karta hai.
+
+**Tumhare project mein:**
+
+`src/services/auth.js` → User register karna, password hash karna, login verify karna
+```js
+const registerUser = async (username, email, password) => {
+    const hashedPassword = await bcrypt.hash(password, 10); // bcrypt se hash
+    const newUser = new User({ username, email, password: hashedPassword });
+    await newUser.save(); // MongoDB mein save
+    return { success: true };
+};
+```
+
+`src/services/inventory.js` → Products fetch karna, save karna, update karna, delete karna
+```js
+const getProducts = async (userId) => {
+    return await Product.find({ userId }); // Sirf us user ke products
+};
+```
+
+---
+
+### 🔷 Controller
+**Theory:** Controller = Traffic police. Request aata hai → controller decide karta hai kya karna hai → service ko call karta hai → response bhejta hai.
+
+**Tumhare project mein:**
+
+`src/controllers/authController.js` → Login, Register, OTP flows handle karta hai
+`src/controllers/productController.js` → Products ka CRUD + Profile + AI Scan handle karta hai
+
+```js
+// authController.js mein login function
+const login = async (req, res) => {
+    const { username, password } = req.body;        // Request se data lo
+    const result = await auth.loginUser(username, password); // Service ko call karo
+    if (result.success) {
+        req.session.user = result.user;              // Session set karo
+        res.json({ message: 'Login Successful!' }); // Response bhejo
+    }
+};
+```
+
+---
+
+### 🔷 Router
+**Theory:** Router = URL mapper. Batata hai ki kaunsa URL → kaunsa controller function.
+
+**Tumhare project mein:**
+
+`src/routes/authRoutes.js`
+```js
+router.post('/login', authController.login);       // POST /login → login function
+router.post('/register', ..., authController.register); // POST /register → register
+```
+
+`src/routes/productRoutes.js`
+```js
+router.get('/dashboard', isAuthenticated, productController.getDashboard);
+router.put('/products/:id', isAuthenticated, upload.single('image'), productController.updateProduct);
+```
+
+---
+
+### 🔷 API (Application Programming Interface)
+**Theory:** API = Ek agreed-upon contract. Frontend aur backend ke beech baat karne ka tarika. Frontend request bhejta hai ek specific URL pe, backend data return karta hai (usually JSON mein).
+
+**Tumhare project mein:**
+```
+GET  /products         → Products ka JSON list milta hai
+POST /add-product      → Naya product add karo
+PUT  /products/:id     → Product update karo (ID se)
+DELETE /products/:id   → Product delete karo
+POST /login            → Login karo, JWT token milta hai
+```
+
+---
+
+## 3. 📍 What is an Endpoint {#endpoint}
+
+**Theory:** Endpoint = Ek specific URL + HTTP Method ka combination jisko API expose karta hai.
+
+```
+Method   URL                        Kya karta hai
+──────   ───────────────────────    ─────────────────────────
+GET      /dashboard                 Dashboard page dikhao
+POST     /login                     Login karo
+POST     /register                  New user banao
+PUT      /products/:id              Product update karo by ID
+DELETE   /products/:id              Product delete karo by ID
+POST     /add-product               Naya product add karo
+GET      /products                  All products JSON mein do
+POST     /analyze-image             AI se image scan karo
+POST     /profile/update            User profile update karo
+POST     /forgot-password/reset     Password reset karo
+```
+
+**Tumhara project total mein ~14 endpoints use karta hai.**
+
+### 🤔 Route vs Endpoint — Farak Kya Hai? (Important Viva Question)
+Yeh dono terms sunne mein same lagti hain, par inme ek technical farak hai:
+
+- **Endpoint (Client View):** Yeh aakhiri manzil ya URL + Method hai jo frontend/client dekhta hai. Frontend developer bolega: *"Main data bhejne ke liye `POST /register` endpoint use kar raha hoon."* Isko sirf URL `(/register)` aur Method `(POST)` se matlab hai.
+  
+- **Route (Server View):** Yeh server ka andar ka connection ya logic hai jo ek Endpoint ko ek Controller se jodta hai. Jab tum code mein `router.post('/register', authController.register)` likhte ho, toh us poore connection logic ko **Route** kehte hain.
+
+**Simple words mein:** 
+> **Endpoint** bahar walo ke liye darwaza hai (e.g., `POST /login`), aur **Route** andar ka vo naksha (code) hai jo batata hai ki us darwaze se andar aane ke baad kahan jaana hai.
+
+---
+
+## 4. ✅ Why MVC is Important {#why-mvc}
+
+| Problem (without MVC) | Solution (with MVC) |
+|---|---|
+| Sab kuch ek file mein → confusing | Alag alag folders → clean |
+| Bug dhundhna mushkil | Controller dekho, Service dekho — isolated |
+| Code reuse nahi hota | Service ek baar likho, kai jagah use karo |
+| Team mein kaam karna mushkil | Ek banda Model, ek Controller, ek View — parallel kaam |
+| Testing karna mushkil | Service ko alag se test kar sakte ho |
+
+**Real example in your project:**
+`inventory.js` (service) mein `updateProduct` likha ek baar → use kiya `updateProduct` AND `sellProduct` dono controllers mein. Code repeat nahi hua.
+
+---
+
+## 5. 🔄 Update User API — Full Explanation {#update-user}
+
+### Theory
+User ko update karne ke liye:
+1. **ID chahiye** — kaun sa user update karna hai
+2. **Payload chahiye** — kya update karna hai (body mein)
+3. **Authentication chahiye** — sirf logged-in user apna khud ka data update kare
+
+### Tumhara Update User Flow (Profile Update)
+
+**Route** (`productRoutes.js` line 25):
+```js
+router.post('/profile/update', isAuthenticated, productController.updateProfile);
+```
+
+**Controller** (`productController.js` line 72-91):
+```js
+const updateProfile = async (req, res) => {
+    // ID kahan se aata hai? → req.session.user.id (session se, safe hai)
+    // Payload kahan hai? → req.body (form se data aata hai)
+    
+    const { businessCategory, otherCategory, gstNo, address, businessDescription } = req.body; // PAYLOAD
+    
+    await User.findByIdAndUpdate(req.session.user.id, { // ID se dhundha
+        businessCategory,
+        gstNo,
+        address,
+        businessDescription
+    });
+    
+    res.redirect('/profile'); // Done
+};
+```
+
+**Viva Answer:**
+> "User update karne ke liye hum `User.findByIdAndUpdate()` use karte hain. ID session se aata hai — `req.session.user.id`. Payload `req.body` mein hota hai (form se bheja hua data). `isAuthenticated` middleware ensure karta hai ki sirf logged-in user hi yeh API call kar sake."
+
+---
+
+## 6. 🔐 JWT — Payload & Signature {#jwt-payload}
+
+### JWT Structure
+JWT token 3 parts ka hota hai, `.` se alag:
+```
+eyJhbGciOiJIUzI1NiJ9  .  eyJpZCI6IjEyMyJ9  .  SflKxwRJSMeKKF2QT4
+      HEADER                  PAYLOAD             SIGNATURE
+```
+
+### Payload
+> Payload = Wo data jo token ke andar store hota hai.
+
+**Tumhare project mein** (`authController.js` line 48-52):
+```js
+const token = jwt.sign(
+    { id: result.user.id, username: result.user.username }, // ← YE HAI PAYLOAD
+    JWT_SECRET,                                              // ← YE HAI SECRET
+    { expiresIn: '1d' }                                     // ← Options
+);
+```
+Payload mein `id` aur `username` store kiya. **Kabhi bhi password payload mein mat daalo!**
+
+### Signature
+> Signature = Token ki guarantee. Server apne secret key se sign karta hai. Koi tamper kare to signature mismatch ho jayega.
+
+```
+SIGNATURE = HMAC_SHA256(base64(header) + "." + base64(payload), SECRET_KEY)
+```
+
+---
+
+## 7. 🔑 JWT — Full Process: Token Generation to Connecting {#jwt-full}
+
+### Step-by-Step Flow
+
+```
+STEP 1: User Login karta hai
+  → POST /login → { username: "tarshit", password: "abc123" }
+
+STEP 2: Server verify karta hai (bcrypt se password match)
+  → auth.loginUser() in services/auth.js
+
+STEP 3: JWT Token generate hota hai
+  → jwt.sign({ id, username }, JWT_SECRET, { expiresIn: '1d' })
+  → Token: "eyJhbGci...SflKxwRJ"
+
+STEP 4: Token client ko milta hai
+  → res.json({ message: 'Login Successful!', token })
+  → Client localStorage mein save kar leta hai
+
+STEP 5: Next request pe client token bhejta hai
+  → Header mein: Authorization: Bearer eyJhbGci...
+
+STEP 6: Server verify karta hai
+  → jwt.verify(token, JWT_SECRET) → decoded { id, username }
+
+STEP 7: Agar valid → request aage badhti hai
+  → Controller chalta hai
+```
+
+### Tumhare Project Mein Token Kahan Jaata Hai?
+
+**Token generate hota hai** `authController.js` mein:
+```js
+const token = jwt.sign(
+    { id: result.user.id, username: result.user.username },
+    JWT_SECRET,
+    { expiresIn: '1d' }
+);
+res.json({ ..., token }); // Client ko milta hai
+```
+
+**Note:** Tumhara project primarily **Session-based auth** use karta hai. JWT token bhi generate hota hai aur response mein bheja jaata hai (client localStorage mein store kar sakta hai), lekin routes `isAuthenticated` middleware use karte hain jo **session check** karta hai — JWT nahi.
+
+---
+
+## 8. 🔒 bcrypt — Why & How {#bcrypt}
+
+### Why bcrypt?
+> Password database mein plaintext store karna BAHUT dangerous hai. Agar DB hack ho to sab passwords expose.
+
+bcrypt ek **one-way hashing algorithm** hai:
+- Same password → same hash (deterministic)
+- Hash se original password reverse nahi kar sakte
+- Salt automatically add hota hai (every hash unique)
+
+### How bcrypt Works — Tumhare Project Mein
+
+**Password hash karna** (`services/auth.js` line 9):
+```js
+const hashedPassword = await bcrypt.hash(password, 10);
+// "10" = salt rounds (kitni baar hash karo — security vs speed tradeoff)
+// Output: "$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LLJAq4BuGg."
+```
+
+**Password verify karna** (`services/auth.js` line 23):
+```js
+const isMatch = await bcrypt.compare(password, user.password);
+// Compare karta hai plain text ko stored hash se
+// Returns: true or false
+```
+
+**Password update mein bhi** (`authController.js` line 201-202):
+```js
+const hashedPassword = await bcrypt.hash(newPassword, 10);
+await User.findOneAndUpdate({ username }, { password: hashedPassword });
+```
+
+### Token ko Encrypt kyon Nahi Karte?
+> JWT **encrypt** nahi hota, **signed** hota hai. Payload base64 encoded hai (koi bhi decode kar sakta hai). Isliye payload mein sensitive data mat daalo. Signature sirf verify karta hai ki token tamper nahi hua.
+
+---
+
+## 9. 📊 How Many APIs in Your Project {#apis-count}
+
+### Auth APIs (authRoutes.js) — 8 Endpoints
+| Method | Endpoint | Kya Karta Hai |
+|---|---|---|
+| GET | `/login` | Login page render karo |
+| POST | `/register` | New user register karo |
+| POST | `/send-otp` | Signup OTP bhejo |
+| POST | `/verify-otp` | OTP verify + register |
+| POST | `/send-login-otp` | Login OTP bhejo |
+| POST | `/verify-login-otp` | OTP verify + login |
+| POST | `/login` | Normal login (session + JWT) |
+| POST | `/logout` | Session destroy karo |
+| POST | `/forgot-password/send-otp` | Reset OTP bhejo |
+| POST | `/forgot-password/verify-otp` | Reset OTP verify |
+| POST | `/forgot-password/reset` | Password reset karo |
+
+### Product APIs (productRoutes.js) — 11 Endpoints
+| Method | Endpoint | Kya Karta Hai |
+|---|---|---|
+| GET | `/dashboard` | Dashboard page |
+| GET | `/profile` | Profile page |
+| POST | `/profile/update` | **User update (ID se)** |
+| POST | `/profile/send-password-otp` | Password change OTP |
+| POST | `/profile/update-password` | Password update |
+| GET | `/onboarding` | Onboarding page |
+| POST | `/onboarding` | Onboarding save |
+| GET | `/products` | Products JSON |
+| POST | `/add-product` | Add product |
+| POST | `/analyze-image` | AI scan |
+| PUT | `/products/:id` | Update product |
+| POST | `/products/:id/sell` | Sell product |
+| DELETE | `/products/:id` | Delete product |
+
+**Total: ~22 endpoints**
+
+---
+
+## 10. 🧩 Core Modules vs Node Modules {#modules}
+
+### Core Modules
+> Node.js ke saath built-in aate hain. Install nahi karne padte.
+
+```js
+const http = require('http');    // HTTP server banana
+const path = require('path');    // File paths handle karna
+const fs = require('fs');        // File read/write
+```
+
+**Tumhare project mein** (`app.js`):
+```js
+const http = require('http');   // Core module — server banana
+const path = require('path');   // Core module — views folder path
+```
+
+### Node Modules (npm packages)
+> `npm install` se install karne padte hain. `node_modules/` folder mein rehte hain.
+
+```js
+const express = require('express');       // Web framework
+const mongoose = require('mongoose');     // MongoDB ODM
+const bcrypt = require('bcrypt');         // Password hashing
+const jwt = require('jsonwebtoken');      // JWT generation
+const nodemailer = require('nodemailer'); // Email bhejne ke liye
+const multer = require('multer');         // File upload
+```
+
+### node_modules Folder Kahan Hai?
+```
+d:\SEM-4\BEE-1\EasyShop\node_modules\
+```
+Yahan saare npm packages ka actual code hota hai. `package.json` mein list hota hai ki kaunse packages chahiye.
+
+---
+
+## 11. 🖥️ EJS vs JSX — Why HTML/EJS Used {#ejs-vs-jsx}
+
+### Why EJS (Not JSX/React)?
+
+| Feature | EJS (Tumhara Project) | JSX (React) |
+|---|---|---|
+| Rendering | **Server-Side (SSR)** | Client-Side |
+| Setup | Simple — Express ke saath seedha | React + Build tool (Vite/CRA) chahiye |
+| Data bhejo | `res.render('page', { data })` | API call phir state update |
+| SEO | 🟢 Great (HTML server se aata hai) | 🔴 Poor (without Next.js) |
+
+### Tumhare Project Mein SSR (`app.js` line 24-26):
+```js
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views')); // /src/views/ folder
+```
+
+### EJS Kaise Kaam Karta Hai?
+```js
+// Controller mein:
+res.render('dashboard', { username: 'Tarshit', products: [...] });
+
+// dashboard.ejs mein:
+<h1>Welcome, <%= username %>!</h1>  <!-- EJS tag — server pe replace hota hai -->
+<% products.forEach(p => { %>
+    <div><%= p.name %></div>
+<% }) %>
+```
+
+> **Viva Answer:** "Humne JSX nahi use kiya kyunki hamara project SSR (Server Side Rendering) based hai. Express + EJS se seedha server pe HTML render ho jaata hai aur browser pe ready HTML milti hai. React/JSX ke liye alag build setup chahiye hota — jo is project ki scope mein nahi tha. SSR se SEO bhi better hoti hai."
+
+---
+
+## 12. 📁 Model / View / Controller — Kaunsi Files Hain {#mvc-parts}
+
+### 🗄️ MODEL — Data Layer
+> Database ka blueprint. Schema define karta hai.
+
+```
+src/models/
+  ├── User.js      ← User ka schema (username, email, password, businessCategory...)
+  └── Product.js   ← Product ka schema (name, price, stock, userId...)
+```
+
+```js
+// User.js — Model
+const userSchema = new mongoose.Schema({
+    username: { type: String, required: true, unique: true },
+    email: { type: String, required: true },
+    password: { type: String, required: true },
+    businessCategory: { type: String, default: 'General' },
+    // ...
+});
+```
+
+---
+
+### 👁️ VIEW — Presentation Layer
+> Jo user dikhta hai — HTML pages.
+
+```
+src/views/
+  ├── login.ejs         ← Login page
+  ├── dashboard.ejs     ← Main dashboard
+  ├── profile.ejs       ← User profile
+  └── onboarding.ejs    ← Onboarding setup
+```
+
+Static files (CSS, JS, Images):
+```
+src/public/
+  ├── css/
+  ├── js/
+  └── images/    ← Uploaded product images yahan save hoti hain
+```
+
+---
+
+### 🎮 CONTROLLER — Logic Layer
+> Request handle karta hai, service se data laata hai, view ko data bhejta hai.
+
+```
+src/controllers/
+  ├── authController.js     ← Login, Register, OTP, Forgot Password
+  └── productController.js  ← Dashboard, Products CRUD, Profile, AI Scan
+```
+
+---
+
+### 🛣️ ROUTER — URL Mapper
+```
+src/routes/
+  ├── authRoutes.js     ← /login, /register, /logout, OTP routes
+  └── productRoutes.js  ← /dashboard, /products, /profile, /add-product...
+```
+
+---
+
+### 🔧 SERVICE — Business Logic
+```
+src/services/
+  ├── auth.js       ← registerUser(), loginUser() — bcrypt + DB
+  └── inventory.js  ← getProducts(), saveProduct(), updateProduct(), deleteProduct()
+```
+
+---
+
+### 🛡️ MIDDLEWARE
+```
+src/middlewares/
+  ├── authMiddleware.js   ← isAuthenticated — session check
+  └── errorMiddleware.js  ← Global error handler
+```
+
+---
+
+## 13. ❌ Why Logic Should NOT Be in Router {#logic-in-router}
+
+### Theory
+
+Router ka ek kaam hai — **URL ko function se map karna**. Agar router mein logic likhoge to:
+
+❌ **Problems:**
+1. Router file bahut badi ho jaayegi
+2. Same logic dobara likhna padega (code duplication)
+3. Testing mushkil — router aur logic alag test nahi kar sakte
+4. Team mein kaam karna impossible
+
+✅ **Correct Pattern:**
+```
+Router → Controller → Service → Model
+(map)    (handle)    (logic)   (data)
+```
+
+### Galat Tarika (Router mein sab kuch):
+```js
+// ❌ WRONG — sab kuch router mein
+router.post('/login', async (req, res) => {
+    const user = await User.findOne({ username: req.body.username });
+    const match = await bcrypt.compare(req.body.password, user.password);
+    const token = jwt.sign({ id: user._id }, SECRET);
+    req.session.user = user;
+    res.json({ token });
+});
+```
+
+### Tumhara Sahi Tarika:
+```js
+// ✅ CORRECT — Router sirf map karta hai
+// authRoutes.js:
+router.post('/login', authController.login);
+
+// authController.js: Request handle karta hai
+const login = async (req, res) => {
+    const result = await auth.loginUser(username, password); // ← Service ko call
+    req.session.user = result.user;
+    res.json({ token });
+};
+
+// services/auth.js: Actual logic yahan hai
+const loginUser = async (username, password) => {
+    const user = await User.findOne({ username }); // ← Model se data
+    const isMatch = await bcrypt.compare(password, user.password);
+    return { success: isMatch, user };
+};
+```
+
+> **Viva Answer:** "Router mein sirf URL mapping hoti hai. Logic controller aur service mein hota hai — MVC pattern ke hisaab se. Agar router mein logic likhein to separation of concerns toot jaata hai, code reusable nahi rehta, aur testing mushkil ho jaati hai."
+
+---
+
+## 🎯 Quick Viva Cheat Sheet
+
+| Question | 1-Line Answer |
+|---|---|
+| Update user kaise karte ho? | `User.findByIdAndUpdate(req.session.user.id, req.body)` |
+| ID kahan se aata hai? | Session se — `req.session.user.id` |
+| Payload kya hota hai JWT mein? | `{ id, username }` — sensitive data nahi |
+| bcrypt kyun use kiya? | Password plaintext store karna unsafe — one-way hash |
+| Router mein logic kyun nahi? | Separation of concerns — MVC principle |
+| EJS kyun, JSX kyun nahi? | SSR project hai — Express ke saath EJS seedha kaam karta hai |
+| Core module example? | `http`, `path`, `fs` — built-in, install nahi karne |
+| node_modules kahan hai? | `d:\SEM-4\BEE-1\EasyShop\node_modules\` |
+| MVC flow? | Request → Router → Controller → Service → Model → DB → Response |
+| Total APIs? | ~22 endpoints (11 auth + 11 product) |
+| Middleware kya hai? | Har request pe chalne wala function — `isAuthenticated` session check karta hai |

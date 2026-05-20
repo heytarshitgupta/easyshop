@@ -1,0 +1,94 @@
+<%- include('../layouts/adminHeader', { activePage: 'sellers', title: 'Sellers Management' }) %>
+
+<div class="c-card">
+    <div class="c-card-title">
+        <span>🏪 Registered Shops</span>
+        <span style="font-size: 0.8rem; font-weight: 500; color: var(--text2);"><%= sellers.length %> Sellers Onboarded</span>
+    </div>
+    
+    <!-- Controls Bar -->
+    <form action="/admin/sellers" method="GET" class="controls-bar">
+        <input type="text" name="search" class="search-input" placeholder="Search by shop name or email..." value="<%= search %>">
+        <button type="submit" class="btn btn-primary">🔍 Search</button>
+        <% if (search) { %>
+            <a href="/admin/sellers" class="btn btn-outline">Clear</a>
+        <% } %>
+    </form>
+    
+    <% if (sellers.length === 0) { %>
+        <div style="text-align: center; padding: 60px 20px; color: var(--text3);">
+            <div style="font-size: 3rem; margin-bottom: 12px;">🏪</div>
+            <h3>No Sellers Found</h3>
+            <p>Try resetting the search filter or onboard new sellers.</p>
+        </div>
+    <% } else { %>
+        <div class="s-table-wrap">
+            <table class="s-table">
+                <thead>
+                    <tr>
+                        <th>Seller / Username</th>
+                        <th>Email Address</th>
+                        <th>Category</th>
+                        <th>Invite Code</th>
+                        <th>Joined Date</th>
+                        <th style="text-align: center;">Customers</th>
+                        <th style="text-align: center;">Orders</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% sellers.forEach(seller => { %>
+                        <tr>
+                            <td>
+                                <a href="/admin/sellers/<%= seller._id %>" style="font-weight: 700; color: var(--accent2); display: flex; align-items: center; gap: 8px;">
+                                    🏪 <%= seller.username %>
+                                </a>
+                            </td>
+                            <td><%= seller.email %></td>
+                            <td>
+                                <span style="background: var(--bg-elevated); padding: 4px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;">
+                                    <%= seller.businessCategory %>
+                                </span>
+                            </td>
+                            <td>
+                                <code style="font-family: monospace; font-weight: 800; color: var(--accent); font-size: 0.9rem;">
+                                    <%= seller.inviteCode %>
+                                </code>
+                            </td>
+                            <td>
+                                <%= new Date(seller.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %>
+                            </td>
+                            <td style="text-align: center; font-weight: 700;"><%= seller.customerCount %></td>
+                            <td style="text-align: center; font-weight: 700;"><%= seller.orderCount %></td>
+                            <td>
+                                <% if (seller.isBlocked) { %>
+                                    <span class="badge badge-blocked">Blocked</span>
+                                <% } else { %>
+                                    <span class="badge badge-active">Active</span>
+                                <% } %>
+                            </td>
+                            <td style="text-align: right;">
+                                <div style="display: inline-flex; gap: 6px;">
+                                    <a href="/admin/sellers/<%= seller._id %>" class="btn btn-outline btn-sm">Details</a>
+                                    
+                                    <% if (seller.isBlocked) { %>
+                                        <form action="/admin/sellers/<%= seller._id %>/unblock" method="POST" style="display:inline;">
+                                            <button type="submit" class="btn btn-success btn-sm">Unblock</button>
+                                        </form>
+                                    <% } else { %>
+                                        <form action="/admin/sellers/<%= seller._id %>/block" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to block this seller? The seller will lose backend access immediately.');">
+                                            <button type="submit" class="btn btn-danger btn-sm">Block</button>
+                                        </form>
+                                    <% } %>
+                                </div>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+</div>
+
+<%- include('../layouts/adminFooter') %>

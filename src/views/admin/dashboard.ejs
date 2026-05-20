@@ -1,0 +1,82 @@
+<%- include('../layouts/adminHeader', { activePage: 'dashboard', title: 'Dashboard Overview' }) %>
+
+<!-- Stats Card Deck -->
+<div class="stats-grid">
+    <div class="stat-card purple">
+        <div class="stat-label">Total Sellers</div>
+        <div class="stat-value purple"><%= totalSellers %></div>
+    </div>
+    
+    <div class="stat-card blue">
+        <div class="stat-label">Total Customers</div>
+        <div class="stat-value blue"><%= totalCustomers %></div>
+    </div>
+    
+    <div class="stat-card green">
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value green">₹<%= totalRevenue %></div>
+    </div>
+    
+    <div class="stat-card yellow">
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-value yellow"><%= totalOrders %></div>
+    </div>
+    
+    <div class="stat-card red">
+        <div class="stat-label">Pending Reports</div>
+        <div class="stat-value red"><%= pendingReports %></div>
+    </div>
+</div>
+
+<!-- Main Dashboard Split Content -->
+<div class="dashboard-grid">
+    <!-- Left Column: Quick Stats info & description -->
+    <div class="c-card" style="margin-bottom: 0;">
+        <h3 class="c-card-title">System Status & Summary</h3>
+        <p style="color: var(--text2); font-size: 0.9rem; line-height: 1.6; margin-bottom: 20px;">
+            Welcome to the EasyShop administrator portal. As a Super Admin, you have granular control over the ecosystem. You can manage seller onboarding status, block or unblock customers violating policies, audit historical orders across all registered storefronts, and inspect user-submitted feedback and issue reports.
+        </p>
+        
+        <div style="background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px;">
+            <h4 style="font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; color: var(--accent2);">⚙️ System Modules</h4>
+            <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.82rem; color: var(--text2);">
+                <li>• <strong>Sellers:</strong> <%= totalSellers %> shops registered.</li>
+                <li>• <strong>Customers:</strong> <%= totalCustomers %> customer profiles active.</li>
+                <li>• <strong>Auditing:</strong> <%= totalOrders %> logged orders.</li>
+                <li>• <strong>Postgres Analytics:</strong> Connected and syncing.</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Right Column: Recent Activity Feed -->
+    <div class="c-card" style="margin-bottom: 0;">
+        <h3 class="c-card-title">
+            <span>⚡ Recent Activity</span>
+            <span style="font-size: 0.72rem; font-weight: 600; color: var(--muted); background: var(--bg-elevated); padding: 4px 8px; border-radius: 6px;">Live Logs</span>
+        </h3>
+        
+        <% if (recentActivities.length === 0) { %>
+            <div style="text-align: center; padding: 40px; color: var(--text3);">
+                <p>No recent activity logs available.</p>
+            </div>
+        <% } else { %>
+            <div class="activity-list">
+                <% recentActivities.forEach(act => { %>
+                    <div class="activity-item">
+                        <div class="activity-info">
+                            <span class="activity-title"><%= act.title %></span>
+                            <span class="activity-time">
+                                <%= new Date(act.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) %>
+                            </span>
+                        </div>
+                        <div style="font-weight: 800; color: var(--accent);">
+                            <%= act.amount %>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('../layouts/adminFooter') %>

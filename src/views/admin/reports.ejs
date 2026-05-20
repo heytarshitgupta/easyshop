@@ -1,0 +1,199 @@
+<%- include('../layouts/adminHeader', { activePage: 'reports', title: 'Reports & Feedback' }) %>
+
+<div class="c-card">
+    <div class="c-card-title">
+        <span>⚠️ User Reports & Submissions</span>
+        <span style="font-size: 0.8rem; font-weight: 500; color: var(--text2);"><%= reports.length %> Submissions Found</span>
+    </div>
+    
+    <!-- Filter Navigation Bar -->
+    <div class="controls-bar" style="margin-bottom: 24px;">
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <a href="/admin/reports?filter=all" class="btn <%= selectedFilter === 'all' ? 'btn-primary' : 'btn-outline' %> btn-sm">All Submissions</a>
+            <a href="/admin/reports?filter=pending" class="btn <%= selectedFilter === 'pending' ? 'btn-primary' : 'btn-outline' %> btn-sm">⚠️ Pending Only</a>
+            <a href="/admin/reports?filter=resolved" class="btn <%= selectedFilter === 'resolved' ? 'btn-primary' : 'btn-outline' %> btn-sm">✅ Resolved Only</a>
+            <a href="/admin/reports?filter=feedback" class="btn <%= selectedFilter === 'feedback' ? 'btn-primary' : 'btn-outline' %> btn-sm">💬 Feedback Only</a>
+            <a href="/admin/reports?filter=reports" class="btn <%= selectedFilter === 'reports' ? 'btn-primary' : 'btn-outline' %> btn-sm">🚨 Reports Only</a>
+        </div>
+    </div>
+    
+    <% if (reports.length === 0) { %>
+        <div style="text-align: center; padding: 60px 20px; color: var(--text3);">
+            <div style="font-size: 3rem; margin-bottom: 12px;">⚠️</div>
+            <h3>No Reports Found</h3>
+            <p>Ecosystem is completely clean and clear!</p>
+        </div>
+    <% } else { %>
+        <div class="s-table-wrap">
+            <table class="s-table">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Submitted By</th>
+                        <th>User Role</th>
+                        <th>Message Preview</th>
+                        <th>Date Logged</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% reports.forEach(report => { %>
+                        <tr id="report-row-<%= report._id %>">
+                            <td>
+                                <% if (report.type === 'report') { %>
+                                    <span class="badge badge-report">🚨 Report</span>
+                                <% } else { %>
+                                    <span class="badge badge-feedback">💬 Feedback</span>
+                                <% } %>
+                            </td>
+                            <td style="font-weight: 700;">
+                                <%= report.fromName %>
+                                <div style="font-size: 0.72rem; color: var(--text3); font-weight: 500;"><%= report.fromEmail %></div>
+                            </td>
+                            <td>
+                                <span style="text-transform: uppercase; font-size: 0.72rem; font-weight: 700; color: var(--text2);">
+                                    <%= report.fromType %>
+                                </span>
+                            </td>
+                            <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                <%= report.message %>
+                            </td>
+                            <td>
+                                <%= new Date(report.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) %>
+                            </td>
+                            <td>
+                                <span id="badge-status-<%= report._id %>" class="badge badge-<%= report.status === 'resolved' ? 'resolved' : 'pending' %>">
+                                    <%= report.status %>
+                                </span>
+                            </td>
+                            <td style="text-align: right;">
+                                <div style="display: inline-flex; gap: 6px;">
+                                    <button class="btn btn-outline btn-sm" onclick="showFullReport('<%= report.fromName %>', '<%= report.fromType %>', '<%= report.type.toUpperCase() %>', `<%= report.message.replace(/`/g, '\\`').replace(/\$/g, '\\$') %>`, '<%= report.createdAt %>')">
+                                        View Full
+                                    </button>
+                                    
+                                    <% if (report.status !== 'resolved') { %>
+                                        <button id="resolve-btn-<%= report._id %>" class="btn btn-success btn-sm" onclick="markReportResolved('<%= report._id %>')">
+                                            Mark Resolved
+                                        </button>
+                                    <% } %>
+                                </div>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+</div>
+
+<!-- Modal Overlay for View Full Description -->
+<div class="modal-overlay" id="reportModalOverlay" onclick="closeReportModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <div class="modal-title">
+            <span>🔎 Detail Message Review</span>
+            <button class="modal-close" onclick="closeReportModal()">✕</button>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 10px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px;">
+                <div>
+                    <label style="font-size: 0.65rem; font-weight: 700; color: var(--text3); text-transform: uppercase;">From User</label>
+                    <div style="font-weight: 800;" id="mrFromName">-</div>
+                </div>
+                <div>
+                    <label style="font-size: 0.65rem; font-weight: 700; color: var(--text3); text-transform: uppercase;">Submitting Role</label>
+                    <div style="font-weight: 700; text-transform: uppercase; color: var(--accent);" id="mrFromRole">-</div>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px;">
+                <div>
+                    <label style="font-size: 0.65rem; font-weight: 700; color: var(--text3); text-transform: uppercase;">Submission Type</label>
+                    <div style="font-weight: 700;" id="mrType">-</div>
+                </div>
+                <div>
+                    <label style="font-size: 0.65rem; font-weight: 700; color: var(--text3); text-transform: uppercase;">Logged Timestamp</label>
+                    <div style="font-size: 0.85rem; color: var(--text2);" id="mrDate">-</div>
+                </div>
+            </div>
+            
+            <div>
+                <label style="font-size: 0.65rem; font-weight: 700; color: var(--text3); text-transform: uppercase; display: block; margin-bottom: 6px;">Message Description</label>
+                <div style="background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; font-size: 0.88rem; line-height: 1.6; color: var(--text); white-space: pre-wrap;" id="mrMessage">
+                    -
+                </div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 24px; text-align: right;">
+            <button class="btn btn-outline" onclick="closeReportModal()">Dismiss</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast">Feedback update successful!</div>
+
+<script>
+    function showFullReport(name, role, type, message, dateStr) {
+        document.getElementById('mrFromName').innerText = name;
+        document.getElementById('mrFromRole').innerText = role;
+        document.getElementById('mrType').innerText = type === 'REPORT' ? '🚨 REPORT' : '💬 FEEDBACK';
+        document.getElementById('mrMessage').innerText = message;
+        document.getElementById('mrDate').innerText = new Date(dateStr).toLocaleString('en-IN');
+        
+        document.getElementById('reportModalOverlay').classList.add('open');
+    }
+    
+    function closeReportModal() {
+        document.getElementById('reportModalOverlay').classList.remove('open');
+    }
+    
+    async function markReportResolved(reportId) {
+        try {
+            const btn = document.getElementById(`resolve-btn-${reportId}`);
+            if (btn) btn.disabled = true;
+            
+            const response = await fetch(`/admin/reports/${reportId}/resolve`, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            });
+            const data = await response.json();
+            
+            if (data.success) {
+                // Update Badge in DOM
+                const statusBadge = document.getElementById(`badge-status-${reportId}`);
+                if (statusBadge) {
+                    statusBadge.innerText = 'resolved';
+                    statusBadge.className = 'badge badge-resolved';
+                }
+                
+                // Hide Button
+                if (btn) btn.style.display = 'none';
+                
+                // Show Dynamic Toast
+                const toast = document.getElementById('toast');
+                toast.innerText = 'Report resolved successfully! ✅';
+                toast.className = 'show success';
+                setTimeout(() => { toast.className = ''; }, 3000);
+            } else {
+                throw new Error('Update failed');
+            }
+        } catch (err) {
+            console.error(err);
+            const btn = document.getElementById(`resolve-btn-${reportId}`);
+            if (btn) btn.disabled = false;
+            
+            const toast = document.getElementById('toast');
+            toast.innerText = 'Error resolving report. ❌';
+            toast.className = 'show error';
+            setTimeout(() => { toast.className = ''; }, 3000);
+        }
+    }
+</script>
+
+<%- include('../layouts/adminFooter') %>

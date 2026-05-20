@@ -1,0 +1,517 @@
+==============================================================
+EASYSHOP - CONCEPT-WISE VIVA NOTES (FINAL - ALL 8 CONCEPTS)
+==============================================================
+Last Updated: After full implementation of Middleware, EJS/SSR, MongoDB,
+              Sessions, Bcrypt, JWT, Passport.js, and Socket.io
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CONCEPT 1: MIDDLEWARE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+WHAT IS MIDDLEWARE?
+  Functions that sit between the Request and the Response in Express.
+  They have access to (req, res, next).
+  MUST call next() to pass control to the next function in the chain.
+  If next() is NOT called, the request hangs forever.
+
+MIDDLEWARE LIFECYCLE:
+  Request → Middleware1 → Middleware2 → Middleware3 → Route Handler → Response
+
+─────────────────────────────────────────────────
+A) APPLICATION-LEVEL MIDDLEWARE
+─────────────────────────────────────────────────
+WHERE: index.js (lines 44-48)
+WHAT IT DOES: Runs on EVERY request, regardless of route.
+WHY WE ADDED IT: To log every incoming request to the terminal for debugging.
+
+CODE:
+  app.use((req, res, next) => {
+      console.log(`[${new Date().toLocaleTimeString()}] ${req.method} ${req.url}`);
+      next(); // CRITICAL: passes control forward
+  });
+
+OUTPUT IN TERMINAL:
+  [12:30:05 pm] GET /dashboard
+  [12:30:06 pm] POST /add-product
+
+─────────────────────────────────────────────────
+B) ROUTER-LEVEL MIDDLEWARE
+─────────────────────────────────────────────────
+WHERE: routes/productRoutes.js (lines 7-11)
+WHAT IT DOES: Runs only on SPECIFIC routes (not all routes).
+WHY WE ADDED IT: To protect product routes so only logged-in users can access them.
+NAME: isAuthenticated (our Auth Guard)
+
+CODE:
+  const isAuthenticated = (req, res, next) => {
+      if (req.session.user) return next(); // Logged in → proceed
+      res.redirect('/login');              // Not logged in → kick out
+  };
+
+HOW IT'S APPLIED (on each protected route):
+  router.get('/dashboard', isAuthenticated, productController.getDashboard);
+  router.post('/add-product', isAuthenticated, upload.single('image'), productController.addProduct);
+  router.delete('/products/:id', isAuthenticated, productController.deleteProduct);
+  ...and all other product routes
+
+─────────────────────────────────────────────────
+C) ERROR-HANDLING MIDDLEWARE
+─────────────────────────────────────────────────
+WHERE: index.js (last middleware, lines 67-71)
+WHAT IT DOES: Catches errors passed via next(err) from any route/controller.
+WHY: Prevents server crash. Sends a clean error message instead.
+RULE: MUST have exactly 4 parameters: (err, req, res, next)
+RULE: MUST be defined LAST in the middleware stack.
+
+CODE:
+  app.use((err, req, res, next) => {
+      console.error('SERVER ERROR:', err.stack);
+      res.status(500).json({ message: 'Something went wrong!' });
+  });
+
+HOW IT'S TRIGGERED:
+  In controllers/productController.js → getDashboard():
+      } catch (err) {
+          next(err); // Passes error to this middleware
+      }
+
+─────────────────────────────────────────────────
+D) THIRD-PARTY MIDDLEWARE
+─────────────────────────────────────────────────
+WHERE: index.js (lines 29-42) and routes/productRoutes.js (lines 13-18)
+
+1. express.json()
+   WHAT: Body Parser for JSON. Parses incoming request body with JSON data.
+   WHY: Without it, req.body is undefined when client sends JSON.
+   WHERE: index.js → app.use(express.json())
+
+2. express.urlencoded({ extended: true })
+   WHAT: Body Parser for HTML form data.
+   WHY: Parses form submissions (key=value pairs).
+   WHERE: index.js → app.use(express.urlencoded({ extended: true }))
+
+3. express.static()
+   WHAT: Serves files from public/ folder directly to browser.
+   WHY: So product images at public/images/ are accessible at /images/filename.jpg
+   WHERE: index.js → app.use(express.static(path.join(__dirname, 'public')))
+
+4. express-session
+   WHAT: Session management. Stores user data on server, gives browser a session ID cookie.
+   WHY: HTTP is stateless. Sessions let server remember who is logged in.
+   WHERE: index.js → app.use(session({ secret, resave, saveUninitialized, cookie }))
+
+5. multer
+   WHAT: Handles multipart/form-data (file uploads).
+   WHY: Used to accept product image uploads from the Add Product form.
+   WHERE: routes/productRoutes.js → upload.single('image') on /add-product route
+
+6. passport.initialize() + passport.session()
+   WHAT: Initializes Passport.js auth middleware and connects it to sessions.
+   WHY: Required to activate Passport's auth strategies and session support.
+   WHERE: index.js → app.use(passport.initialize()); app.use(passport.session())
+
+BLOCKING vs NON-BLOCKING CODE:
+  Blocking (OLD - Eval 1):
+    fs.readFileSync('products.json') → Server FREEZES until file is read.
+    No other requests can be handled during this time.
+
+  Non-Blocking (NOW - Eval 2):
+    await Product.find({ userId }) → Registers callback with MongoDB driver.
+    Node.js Event Loop continues handling other requests while DB responds.
+    This is why Node.js can handle thousands of concurrent requests.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CONCEPT 2: SSR vs CSR + EJS TEMPLATE ENGINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CSR (Client-Side Rendering) — EVAL 1 (OLD WAY):
+  1. Server sends empty index.html + script.js (no data inside)
+  2. Browser runs script.js → calls fetch('/products') → gets JSON
+  3. Browser uses JavaScript to build HTML dynamically (DOM manipulation)
+  PROBLEM: Slow first load. Bad SEO. User sees blank page for a moment.
+
+SSR (Server-Side Rendering) — EVAL 2 (CURRENT WAY):
+  1. Browser requests GET /dashboard
+  2. Server fetches products from MongoDB
+  3. Server injects data into dashboard.ejs template
+  4. Server sends COMPLETE, FULLY FORMED HTML to browser
+  BENEFIT: Faster first load. SEO-friendly. No flash of empty page.
+
+HOW WE CONFIGURED EJS:
+  WHERE: index.js (lines 23-25)
+  CODE:
+    app.set('view engine', 'ejs');
+    app.set('views', path.join(__dirname, 'views'));
+
+HOW WE RENDER VIEWS:
+  WHERE: controllers/authController.js → loginPage()
+  CODE:
+    res.render('login', {
+        pageTitle: 'Sign In',
+        subtitle: 'Your Personalized Business Catalogue',
+        mode: 'login',
+        error: null
+    });
+  WHAT HAPPENS: Express takes views/login.ejs + injects the object → sends HTML.
+
+  WHERE: controllers/productController.js → getDashboard()
+  CODE:
+    const products = await inventory.getProducts(req.session.user.id);
+    res.render('dashboard', { username: req.session.user.username, products });
+  WHAT HAPPENS: Server fetches all user's products, embeds them into dashboard HTML.
+
+EJS TAGS USED IN OUR VIEWS:
+
+  1. <%= value %>       → Output a value (HTML-escaped, safe)
+     EXAMPLE in login.ejs:   <title>EasyShop | <%= pageTitle %></title>
+     EXAMPLE in dashboard.ejs: <div>Total: <%= products.length %></div>
+
+  2. <%- value %>       → Output raw HTML (NOT escaped, use carefully)
+     EXAMPLE in dashboard.ejs: onclick='openEditModal(<%- JSON.stringify(p) %>)'
+     WHY: We need raw JSON in onclick attribute without HTML encoding.
+
+  3. <% code %>         → Execute JavaScript (no output)
+     EXAMPLE in login.ejs:    <% if (error) { %>
+                                   <div class="server-msg"><%= error %></div>
+                               <% } %>
+     EXAMPLE in dashboard.ejs: <% products.forEach(p => { %>
+                                    <div class="product-card">...</div>
+                               <% }) %>
+
+  4. <%# comment %>     → EJS comment (not sent to browser)
+     EXAMPLE in login.ejs: <%# EJS Tag: This is a server-side comment %>
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CONCEPT 3 & 4: DATABASES, MONGODB, MONGOOSE ODM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SQL vs NoSQL:
+  SQL (Relational):     Tables, fixed schema, joins, ACID (MySQL, PostgreSQL)
+  NoSQL (Non-Relational): Documents (JSON), flexible schema, scalable (MongoDB)
+  WHY WE CHOSE MongoDB: Product fields vary, schema can evolve, easy with JS objects.
+
+CONNECTING MONGODB:
+  WHERE: config/db.js
+  CODE:
+    const mongoose = require('mongoose');
+    const connectDB = async () => {
+        await mongoose.connect(process.env.MONGO_URI);
+        console.log('MongoDB Connected to EasyShop... ✅');
+    };
+    module.exports = connectDB;
+
+  CALLED IN: index.js → connectDB();
+  URI STORED IN: .env file as MONGO_URI (never hardcoded in source code)
+
+MONGOOSE ODM (Object Data Modeling):
+  Mongoose is a library that makes MongoDB queries feel like working with JS objects.
+  Schema → Defines the structure (like a table blueprint)
+  Model  → A class built from a Schema. Used to run DB queries.
+
+OUR SCHEMAS:
+
+  models/User.js:
+    { username: { type: String, required: true, unique: true },
+      password: { type: String, required: true } }
+
+  models/Product.js:
+    { name: String, category: String, price: Number,
+      stock: Number, image: String,
+      userId: { type: ObjectId, ref: 'User', required: true },
+      timestamps: true → adds createdAt, updatedAt automatically }
+
+MONGOOSE OPERATIONS in modules/inventory.js:
+  Product.find({ userId })                                        → READ all user's products
+  new Product({ name, price, stock, ..., userId }).save()        → CREATE new product
+  Product.findOneAndUpdate({ _id: id, userId }, data, {new:true}) → UPDATE (checks userId for security)
+  Product.findOneAndDelete({ _id: id, userId })                   → DELETE (checks userId for security)
+
+PERSONALIZED CATALOGUE:
+  Every product has a userId field linking it to its owner.
+  All queries filter by userId so User A can NEVER see User B's products.
+  Even on edit/delete, we check { _id: id, userId } — prevents cross-user attacks.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CONCEPT 5: SESSION MANAGEMENT, COOKIES, EXPRESS-SESSION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+WHY SESSIONS?
+  HTTP is stateless. After each request, server forgets everything.
+  Sessions solve this: server stores user data, browser stores only a session ID in a Cookie.
+
+COOKIE vs SESSION:
+  Cookie → Small data stored IN the browser. Sent with every request automatically.
+  Session → Data stored ON the server. Browser only holds the session ID (as a cookie).
+
+HOW WE CONFIGURED IT:
+  WHERE: index.js (lines 36-42)
+  CODE:
+    app.use(session({
+        secret: 'easyshop-secret-key', // Used to sign the session ID cookie (tamper-proof)
+        resave: false,                  // Don't save session if nothing changed
+        saveUninitialized: false,       // Don't create session until something stored
+        cookie: { maxAge: 24*60*60*1000 } // Session cookie lasts 1 day
+    }));
+
+LOGIN — HOW SESSION IS SET:
+  WHERE: controllers/authController.js → login()
+  CODE:
+    req.session.user = { id: result.user.id, username: result.user.username };
+  WHAT HAPPENS: Server stores this object. Browser gets a cookie: "connect.sid=xxxx"
+
+ON EACH PROTECTED REQUEST:
+  isAuthenticated middleware reads req.session.user
+  If it exists → user is logged in → next()
+  If undefined → redirect to /login
+
+LOGOUT — HOW SESSION IS DESTROYED:
+  WHERE: controllers/authController.js → logout()
+  CODE:
+    req.session.destroy((err) => {
+        res.clearCookie('connect.sid'); // Delete the session cookie from browser
+        res.redirect('/login');          // Send user back to login page
+    });
+  WHAT HAPPENS: Server deletes session data. Browser cookie becomes invalid.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CONCEPT 6 & 7: AUTHENTICATION — BCRYPT + JWT + PASSPORT.JS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+AUTHENTICATION vs AUTHORIZATION:
+  Authentication = WHO are you? (Proving identity with username + password)
+  Authorization  = WHAT can you access? (isAuthenticated middleware on routes)
+
+─────────────────────────────────────────────────
+A) BCRYPT — PASSWORD HASHING
+─────────────────────────────────────────────────
+WHERE: modules/auth.js
+
+WHY BCRYPT?
+  Storing plain passwords is dangerous. If DB is hacked, all passwords exposed.
+  Bcrypt is a ONE-WAY hash function. You CANNOT reverse a hash to get the password.
+  Salt rounds = 10 means it rehashes 2^10 = 1024 times → extremely slow to brute-force.
+
+REGISTRATION (registerUser function):
+  CODE:
+    const hashedPassword = await bcrypt.hash(password, 10); // Hash the password
+    new User({ username, password: hashedPassword }).save(); // Save HASH, never plain text
+
+LOGIN (loginUser function):
+  CODE:
+    const user = await User.findOne({ username });           // Find user in DB
+    const isMatch = await bcrypt.compare(password, user.password); // Compare plain vs hash
+    // bcrypt.compare internally hashes the plain password and compares
+    // Returns true or false — you CANNOT do this manually
+    if (isMatch) return { success: true, user: { id, username } };
+
+─────────────────────────────────────────────────
+B) JWT — JSON WEB TOKEN
+─────────────────────────────────────────────────
+WHERE: controllers/authController.js → login()
+
+WHAT IS JWT?
+  A stateless authentication token. Consists of 3 parts:
+    Header.Payload.Signature   (all base64 encoded, separated by dots)
+  Header   → Algorithm used (HS256)
+  Payload  → Data stored (user id, username, expiry)
+  Signature→ Header + Payload signed with secret key (tamper-proof)
+
+HOW WE GENERATE IT:
+  CODE:
+    const jwt = require('jsonwebtoken');
+    const JWT_SECRET = process.env.JWT_SECRET || 'easyshop-jwt-secret-2024';
+
+    const token = jwt.sign(
+        { id: result.user.id, username: result.user.username }, // Payload
+        JWT_SECRET,                                               // Secret to sign with
+        { expiresIn: '1d' }                                      // Expires in 1 day
+    );
+    res.json({ message: 'Login Successful!', user, token });
+
+WHAT CLIENT DOES:
+  localStorage.setItem('jwtToken', token); // Stored in browser localStorage
+  Displayed visually on the login page after successful login (for viva demo)
+
+VERIFICATION (how to use in API requests):
+  Client sends: Authorization: Bearer <token> in request header
+  Server verifies: jwt.verify(token, JWT_SECRET) → decodes payload
+
+JWT vs SESSION:
+  Session → Stateful. Server stores data. Better for SSR web apps (our choice).
+  JWT    → Stateless. No server storage. Better for mobile apps / REST APIs.
+  WE USE BOTH: Session for page navigation (SSR), JWT generated for demonstration.
+
+─────────────────────────────────────────────────
+C) PASSPORT.JS — AUTHENTICATION MIDDLEWARE
+─────────────────────────────────────────────────
+WHERE: config/passport.js → initialized in index.js
+
+WHAT IS PASSPORT?
+  An authentication middleware that supports 500+ strategies.
+  Strategy = method of authentication (Local, Google, GitHub, Facebook, etc.)
+  We use: passport-local (username + password from our own DB)
+
+HOW WE CONFIGURED IT (config/passport.js):
+
+  STEP 1 — DEFINE STRATEGY (HOW to authenticate):
+    passport.use(new LocalStrategy(
+        { usernameField: 'username' },
+        async (username, password, done) => {
+            const user = await User.findOne({ username });
+            if (!user) return done(null, false, { message: 'User not found' });
+            const isMatch = await bcrypt.compare(password, user.password);
+            if (!isMatch) return done(null, false, { message: 'Wrong password' });
+            return done(null, user); // Success
+        }
+    ));
+
+  STEP 2 — SERIALIZE (what to save in session after login):
+    passport.serializeUser((user, done) => {
+        done(null, user._id.toString()); // Only save the user's ID in session
+    });
+
+  STEP 3 — DESERIALIZE (how to get user back on each request):
+    passport.deserializeUser(async (id, done) => {
+        const user = await User.findById(id).lean();
+        done(null, user); // Attached to req.user on every request
+    });
+
+HOW IT'S INITIALIZED (index.js):
+  app.use(passport.initialize()); // Must be AFTER session middleware
+  app.use(passport.session());    // Lets passport use express-session
+
+PASSPORT vs MANUAL AUTH:
+  Manual (what we also do): Custom bcrypt check in modules/auth.js
+  Passport: Standard approach, reusable across many strategies
+  Both are implemented in our project for thorough coverage.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CONCEPT 8: FULL DUPLEX COMMUNICATION — SOCKET.IO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+HTTP = HALF DUPLEX:
+  Client sends request → Server responds.
+  Server CANNOT send data to client without being asked first.
+  If stock changes, other users won't know until they refresh the page.
+
+WEBSOCKETS / SOCKET.IO = FULL DUPLEX:
+  Persistent, 2-way connection between client and server.
+  Server CAN push data to client at ANY time without the client asking.
+  Both can send and receive simultaneously — like a phone call.
+
+SETUP (index.js):
+  const http = require('http');
+  const { Server } = require('socket.io');
+  const server = http.createServer(app);  // Wrap Express in Node's HTTP server
+  const io = new Server(server);          // Attach Socket.io to HTTP server
+  app.set('io', io);                      // Share io instance with controllers
+  server.listen(3000);                    // Listen with HTTP server (not app.listen)
+
+WHY http.createServer(app)?
+  Socket.io needs access to the raw HTTP server to upgrade the connection to WebSocket.
+  If we used app.listen(), Socket.io couldn't attach.
+
+SERVER-SIDE EVENTS (index.js):
+  io.on('connection', (socket) => {
+      console.log('Client connected:', socket.id);
+      socket.on('disconnect', () => console.log('Disconnected:', socket.id));
+  });
+
+EMITTING REAL-TIME EVENT (controllers/productController.js → sellProduct):
+  const io = req.app.get('io');   // Get io instance from app settings
+  io.emit('stock-updated', { id: req.params.id, newStock: updated.stock });
+  // io.emit → broadcasts to ALL connected clients simultaneously
+
+CLIENT-SIDE LISTENER (views/dashboard.ejs):
+  <script src="/socket.io/socket.io.js"></script>  ← Auto-served by Socket.io
+  <script>
+      const socket = io();  // Connect to server's Socket.io
+      socket.on('stock-updated', (data) => {
+          // Update the stock number in DOM without page refresh
+          const stockEl = card.querySelector('.stock-pill strong');
+          stockEl.innerText = data.newStock;
+      });
+  </script>
+
+REAL SCENARIO IN EASYSHOP:
+  1. Cashier1 sells 5 units → POST /products/:id/sell
+  2. productController → MongoDB stock updated to 45
+  3. io.emit('stock-updated', { id, newStock: 45 }) fires
+  4. Cashier2's browser (connected via socket) receives the event
+  5. Cashier2's dashboard shows 45 instantly — NO PAGE REFRESH
+
+SOCKET.IO KEY METHODS:
+  io.emit('event', data)          → Send to ALL connected clients
+  socket.emit('event', data)      → Send to ONE specific client only
+  socket.broadcast.emit(...)      → Send to all EXCEPT the sender
+  socket.on('event', callback)    → Listen for an event
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FINAL IMPLEMENTATION CHECKLIST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Concept 1: Middleware
+  ✅ Application-level    → index.js (global logger)
+  ✅ Router-level         → productRoutes.js (isAuthenticated)
+  ✅ Error-handling        → index.js (4-param handler, at bottom)
+  ✅ Third-party           → express.json, express.static, express-session, multer, passport
+  ✅ Body Parser           → express.json() + express.urlencoded()
+  ✅ Blocking vs Non-Block → Old fs.readFileSync vs new await Product.find()
+
+Concept 2: SSR + EJS
+  ✅ EJS configured       → index.js (app.set view engine)
+  ✅ res.render with data → authController.loginPage(), productController.getDashboard()
+  ✅ <%= %> output tag     → dashboard.ejs (products.length, username, price, stock)
+  ✅ <%- %> raw output     → dashboard.ejs (JSON.stringify for onclick data)
+  ✅ <% %> code tag        → dashboard.ejs (forEach loop), login.ejs (if/else)
+  ✅ <%# %> comment tag    → login.ejs (server-side comments)
+  ✅ SSR data injection    → login.ejs receives { pageTitle, subtitle, mode, error }
+
+Concept 3/4: MongoDB + Mongoose
+  ✅ MongoDB Atlas         → config/db.js (mongoose.connect with MONGO_URI from .env)
+  ✅ User Schema           → models/User.js
+  ✅ Product Schema        → models/Product.js (with userId ref)
+  ✅ CRUD operations       → modules/inventory.js (find, save, findOneAndUpdate, findOneAndDelete)
+
+Concept 5: Sessions + Cookies
+  ✅ express-session setup → index.js
+  ✅ Login sets session    → authController.login() → req.session.user = {...}
+  ✅ Auth guard reads it   → productRoutes.js → isAuthenticated → req.session.user
+  ✅ Logout destroys it    → authController.logout() → req.session.destroy() + clearCookie()
+
+Concept 6/7: Bcrypt + JWT + Passport
+  ✅ Bcrypt hash           → modules/auth.js → bcrypt.hash(password, 10) on register
+  ✅ Bcrypt compare        → modules/auth.js → bcrypt.compare(plain, hash) on login
+  ✅ JWT sign              → controllers/authController.js → jwt.sign({id, username}, secret, {expiresIn})
+  ✅ JWT in response       → Sent to client, displayed on login page, stored in localStorage
+  ✅ Passport LocalStrategy → config/passport.js → new LocalStrategy(async (user, pass, done))
+  ✅ serializeUser         → config/passport.js → saves user._id to session
+  ✅ deserializeUser       → config/passport.js → finds user by id on each request
+  ✅ Passport initialized  → index.js → passport.initialize() + passport.session()
+
+Concept 8: Socket.io
+  ✅ HTTP server wrap      → index.js → http.createServer(app)
+  ✅ Socket.io attach      → index.js → new Server(server)
+  ✅ io shared             → index.js → app.set('io', io)
+  ✅ connection event      → index.js → io.on('connection', socket => {...})
+  ✅ Server emit           → productController.js → req.app.get('io').emit('stock-updated', data)
+  ✅ Client script         → dashboard.ejs → <script src="/socket.io/socket.io.js">
+  ✅ Client listener       → dashboard.ejs → socket.on('stock-updated', data => update DOM)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PROJECT FILE MAP (for quick viva reference)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+index.js              → Entry point. Middleware, routes, socket, error handler
+config/db.js          → MongoDB connection function
+config/passport.js    → Passport LocalStrategy, serialize/deserialize
+models/User.js        → Mongoose schema for users
+models/Product.js     → Mongoose schema for products (with userId)
+modules/auth.js       → registerUser (bcrypt.hash) + loginUser (bcrypt.compare)
+modules/inventory.js  → getProducts, saveProduct, updateProduct, deleteProduct
+controllers/authController.js   → loginPage (res.render), register, login (JWT), logout
+controllers/productController.js → getDashboard, getProducts, addProduct, updateProduct, sellProduct (Socket.io), deleteProduct
+routes/authRoutes.js    → GET/POST /login, POST /register, POST /logout
+routes/productRoutes.js → All product routes + isAuthenticated guard + multer
+views/login.ejs         → SSR login page with real EJS tags (<%=, <%, <%-)
+views/dashboard.ejs     → SSR dashboard with EJS loops, Socket.io client
+nodemon.json            → Watches only source code files (ignores public/ to prevent restart on image upload)
+.env                    → MONGO_URI, PORT (secret file, never committed to git)

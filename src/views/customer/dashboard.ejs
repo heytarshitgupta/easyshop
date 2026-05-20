@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyShop | Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="/js/theme.js"></script>
+    <%- include('../layouts/customerStyles') %>
+</head>
+<body>
+    <%- include('../layouts/customerNav', { activePage: 'dashboard' }) %>
+
+    <!-- Join Shop Modal -->
+    <div class="c-modal-overlay" id="joinModal">
+        <div class="c-modal">
+            <h3>🔑 Join a Shop</h3>
+            <p>Enter the 6-character invite code shared by the shopkeeper.</p>
+            <form action="/customer/join-shop" method="POST">
+                <input type="text" name="inviteCode" class="c-code-input" maxlength="6" placeholder="ABC123" required autofocus>
+                <div style="display:flex;gap:8px;">
+                    <button type="submit" class="c-btn c-btn-primary" style="flex:1;justify-content:center;">Join Shop</button>
+                    <button type="button" class="c-btn c-btn-outline" onclick="document.getElementById('joinModal').classList.remove('open')" style="flex:1;justify-content:center;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="c-container">
+        <div class="c-page-header">
+            <h2>Welcome back, <%= customer.name %> 👋</h2>
+            <p>Here's your shopping overview</p>
+        </div>
+
+        <% if (joinSuccess) { %>
+            <div class="c-alert c-alert-success"><%= joinSuccess %></div>
+        <% } %>
+        <% if (joinError) { %>
+            <div class="c-alert c-alert-danger"><%= joinError %></div>
+        <% } %>
+
+        <div class="c-stats">
+            <div class="c-stat">
+                <div class="c-stat-label">Joined Shops</div>
+                <div class="c-stat-value purple"><%= joinedShops.length %></div>
+            </div>
+            <div class="c-stat">
+                <div class="c-stat-label">Total Orders</div>
+                <div class="c-stat-value accent"><%= totalOrders %></div>
+            </div>
+            <div class="c-stat">
+                <div class="c-stat-label">Total Spent</div>
+                <div class="c-stat-value green">₹<%= totalSpent.toLocaleString() %></div>
+            </div>
+            <div class="c-stat">
+                <div class="c-stat-label">Pending Orders</div>
+                <div class="c-stat-value yellow"><%= pendingOrders %></div>
+            </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h3 class="c-section-title" style="margin-bottom:0;">🏪 Your Shops</h3>
+            <button class="c-btn c-btn-primary c-btn-sm" onclick="document.getElementById('joinModal').classList.add('open')">🔑 Join a Shop</button>
+        </div>
+
+        <% if (joinedShops.length > 0) { %>
+            <div class="c-grid">
+                <% joinedShops.forEach(shop => { %>
+                    <div class="c-card">
+                        <div class="c-card-header">
+                            <div>
+                                <div class="c-card-title"><%= shop.username %></div>
+                                <div class="c-card-subtitle"><%= shop.businessCategory || 'General' %> <% if (shop.address) { %>· 📍 <%= shop.address %><% } %></div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+                            <a href="/shop/<%= shop.username %>" class="c-btn c-btn-primary c-btn-sm">🛍 Visit Shop</a>
+                            <a href="/customer/orders?shop=<%= shop._id %>" class="c-btn c-btn-outline c-btn-sm">📦 My Orders</a>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <div class="c-empty">
+                <div class="c-empty-icon">🔑</div>
+                <h3>No shops joined yet</h3>
+                <p>Ask a shopkeeper for their invite code to get started!</p>
+                <button class="c-btn c-btn-primary" style="margin-top:16px;" onclick="document.getElementById('joinModal').classList.add('open')">Join Your First Shop</button>
+            </div>
+        <% } %>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+</body>
+</html>

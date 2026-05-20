@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyShop | My Orders</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="/js/theme.js"></script>
+    <%- include('../layouts/customerStyles') %>
+</head>
+<body>
+    <%- include('../layouts/customerNav', { activePage: 'orders' }) %>
+    <div class="c-container">
+        <div class="c-page-header">
+            <h2>My Orders 📦</h2>
+            <p>Track all your orders across every shop</p>
+        </div>
+
+        <div class="c-filter-bar">
+            <a href="/customer/orders<%= currentShop ? '?shop=' + currentShop : '' %>" class="c-filter-pill <%= currentFilter === 'all' ? 'active' : '' %>">All</a>
+            <a href="/customer/orders?status=pending<%= currentShop ? '&shop=' + currentShop : '' %>" class="c-filter-pill <%= currentFilter === 'pending' ? 'active' : '' %>">Pending</a>
+            <a href="/customer/orders?status=confirmed<%= currentShop ? '&shop=' + currentShop : '' %>" class="c-filter-pill <%= currentFilter === 'confirmed' ? 'active' : '' %>">Confirmed</a>
+            <a href="/customer/orders?status=ready<%= currentShop ? '&shop=' + currentShop : '' %>" class="c-filter-pill <%= currentFilter === 'ready' ? 'active' : '' %>">Ready</a>
+            <a href="/customer/orders?status=delivered<%= currentShop ? '&shop=' + currentShop : '' %>" class="c-filter-pill <%= currentFilter === 'delivered' ? 'active' : '' %>">Delivered</a>
+            <a href="/customer/orders?status=cancelled<%= currentShop ? '&shop=' + currentShop : '' %>" class="c-filter-pill <%= currentFilter === 'cancelled' ? 'active' : '' %>">Cancelled</a>
+        </div>
+
+        <% if (orders.length > 0) { %>
+            <% orders.forEach(order => { %>
+                <div class="c-card" id="order-<%= order._id %>">
+                    <div class="c-card-header">
+                        <div>
+                            <div class="c-card-title">Order #<%= order._id.toString().slice(-6).toUpperCase() %></div>
+                            <div class="c-card-subtitle">
+                                🏪 <%= order.shopId ? order.shopId.username : 'Unknown Shop' %> · 📅 <%= new Date(order.createdAt).toLocaleDateString() %>
+                            </div>
+                        </div>
+                        <span class="c-badge c-badge-<%= order.status %>" id="badge-<%= order._id %>"><%= order.status.toUpperCase() %></span>
+                    </div>
+                    <div class="c-items-list">
+                        <% order.items.forEach(item => { %>
+                            <span class="c-item-chip"><%= item.productName %> × <%= item.quantity %></span>
+                        <% }) %>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+                        <div style="font-size:1.1rem;font-weight:800;color:var(--accent);">₹<%= order.totalAmount %></div>
+                        <% if (order.shopId) { %>
+                            <a href="/shop/<%= order.shopId.username %>/order/<%= order._id %>" class="c-btn c-btn-outline c-btn-sm">Track →</a>
+                        <% } %>
+                    </div>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <div class="c-empty">
+                <div class="c-empty-icon">📭</div>
+                <h3>No orders found</h3>
+                <p><%= currentFilter !== 'all' ? 'No ' + currentFilter + ' orders.' : 'You haven\'t placed any orders yet.' %></p>
+            </div>
+        <% } %>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        <% orders.forEach(order => { %>
+            socket.emit('joinOrderRoom', '<%= order._id %>');
+        <% }) %>
+
+        socket.on('orderStatusUpdated', (data) => {
+            const badge = document.getElementById('badge-' + data.orderId);
+            if (badge) {
+                badge.textContent = data.status.toUpperCase();
+                badge.className = 'c-badge c-badge-' + data.status;
+            }
+        });
+    </script>
+</body>
+</html>

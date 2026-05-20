@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyShop | Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="/js/theme.js"></script>
+    <%- include('../layouts/customerStyles') %>
+    <style>
+        .profile-container {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+        .profile-left-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius, 16px);
+            padding: 32px 24px;
+            text-align: center;
+            position: relative;
+        }
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            font-size: 2.2rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 24px rgba(108,99,255,0.2);
+        }
+        .profile-name {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+        .profile-email {
+            font-size: 0.85rem;
+            color: var(--text2);
+            margin-bottom: 4px;
+        }
+        .profile-phone {
+            font-size: 0.85rem;
+            color: var(--text2);
+            margin-bottom: 20px;
+        }
+        .profile-meta-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--muted);
+            border-top: 1px solid var(--border);
+            padding-top: 16px;
+            margin-top: 16px;
+        }
+        .support-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius, 16px);
+            padding: 24px;
+            margin-top: 20px;
+        }
+        .support-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        .support-btn-feedback {
+            background: var(--green-soft);
+            color: var(--green);
+            border: 1px solid rgba(0,214,143,0.25);
+            width: 100%;
+            justify-content: center;
+        }
+        .support-btn-feedback:hover {
+            background: var(--green);
+            color: white;
+        }
+        .support-btn-report {
+            background: var(--red-soft);
+            color: var(--red);
+            border: 1px solid rgba(255,71,87,0.25);
+            width: 100%;
+            justify-content: center;
+        }
+        .support-btn-report:hover {
+            background: var(--red);
+            color: white;
+        }
+        /* TOAST STYLE */
+        .c-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: 12px 24px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            z-index: 1050;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .c-toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        .c-toast.success {
+            border-color: var(--green);
+            color: var(--green);
+        }
+        .c-toast.error {
+            border-color: var(--red);
+            color: var(--red);
+        }
+        @media (max-width: 768px) {
+            .profile-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <%- include('../layouts/customerNav', { activePage: 'profile' }) %>
+
+    <!-- Toast Alert -->
+    <div id="customToast" class="c-toast"></div>
+
+    <!-- Feedback / Support Modal -->
+    <div class="c-modal-overlay" id="supportModal">
+        <div class="c-modal" style="max-width: 450px;">
+            <h3 id="modalSupportTitle">🔑 Submit Form</h3>
+            <p id="modalSupportDesc">We'd love to hear your thoughts or help with any issues.</p>
+            <form id="supportForm" onsubmit="submitSupportForm(event)">
+                <input type="hidden" id="supportType" name="type" value="feedback">
+                <div class="c-form-group">
+                    <label>Your Message</label>
+                    <textarea id="supportMessage" name="message" class="c-code-input" style="height: 120px; font-size: 0.9rem; letter-spacing: normal; text-align: left; text-transform: none; font-weight: normal; padding: 12px;" placeholder="Type your message here..." required></textarea>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <button type="submit" class="c-btn c-btn-primary" style="flex:1;justify-content:center;">Submit</button>
+                    <button type="button" class="c-btn c-btn-outline" onclick="closeSupportModal()" style="flex:1;justify-content:center;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="c-container">
+        <div class="c-page-header">
+            <h2>My Profile 👤</h2>
+            <p>Manage your personal information and preferences</p>
+        </div>
+
+        <% if (success) { %>
+            <div class="c-alert c-alert-success"><%= success %></div>
+        <% } %>
+        <% if (error) { %>
+            <div class="c-alert c-alert-danger"><%= error %></div>
+        <% } %>
+
+        <div class="profile-container">
+            <!-- Left Side -->
+            <div>
+                <div class="profile-left-card">
+                    <% 
+                        let initials = '';
+                        if (customer.name) {
+                            let parts = customer.name.trim().split(/\s+/);
+                            initials = parts.map(p => p[0]).join('').toUpperCase().slice(0, 2);
+                        } else {
+                            initials = 'C';
+                        }
+                    %>
+                    <div class="profile-avatar"><%= initials %></div>
+                    <div class="profile-name"><%= customer.name %></div>
+                    <div class="profile-email">✉ <%= customer.email %></div>
+                    <div class="profile-phone">📱 <%= customer.phone || 'No phone number' %></div>
+                    
+                    <div class="profile-meta-item">
+                        📅 Member since: <%= new Date(customer.createdAt).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) %>
+                    </div>
+                </div>
+
+                <!-- Feedback & Support Section -->
+                <div class="support-card">
+                    <h3 class="c-section-title" style="font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text2);">Feedback & Support</h3>
+                    <p style="font-size: 0.78rem; color: var(--muted); line-height: 1.4;">Have an issue or some suggestions? Let us know directly.</p>
+                    <div class="support-buttons">
+                        <button onclick="openSupportModal('feedback')" class="c-btn support-btn-feedback">💬 Send Feedback</button>
+                        <button onclick="openSupportModal('report')" class="c-btn support-btn-report">⚠️ Report an Issue</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side -->
+            <div>
+                <!-- Stats Grid -->
+                <div class="c-stats" style="margin-bottom: 20px;">
+                    <div class="c-stat">
+                        <div class="c-stat-label">Joined Shops</div>
+                        <div class="c-stat-value purple"><%= customer.joinedShops ? customer.joinedShops.length : 0 %></div>
+                    </div>
+                    <div class="c-stat">
+                        <div class="c-stat-label">Total Orders</div>
+                        <div class="c-stat-value accent"><%= totalOrders %></div>
+                    </div>
+                    <div class="c-stat">
+                        <div class="c-stat-label">Total Spent</div>
+                        <div class="c-stat-value green">₹<%= totalSpent.toLocaleString() %></div>
+                    </div>
+                </div>
+
+                <!-- Account Details -->
+                <div class="c-card" style="margin-bottom: 20px;">
+                    <h3 class="c-section-title">Edit Details</h3>
+                    <form action="/customer/profile/update" method="POST">
+                        <div class="c-form-group">
+                            <label>Full Name</label>
+                            <input type="text" name="name" value="<%= customer.name %>" required placeholder="Enter full name">
+                        </div>
+                        <div class="c-form-group">
+                            <label>Phone Number</label>
+                            <input type="text" name="phone" value="<%= customer.phone || '' %>" placeholder="+91 XXXXX XXXXX">
+                        </div>
+                        <button type="submit" class="c-btn c-btn-primary" style="width:100%;justify-content:center;">Update Profile</button>
+                    </form>
+                </div>
+
+                <!-- Change Password -->
+                <div class="c-card" style="margin-bottom: 20px;">
+                    <h3 class="c-section-title">Change Password 🔒</h3>
+                    <form action="/customer/profile/change-password" method="POST">
+                        <div class="c-form-group">
+                            <label>Current Password</label>
+                            <input type="password" name="currentPassword" required placeholder="••••••••">
+                        </div>
+                        <div class="c-form-group">
+                            <label>New Password</label>
+                            <input type="password" name="newPassword" required minlength="6" placeholder="Min 6 characters">
+                        </div>
+                        <button type="submit" class="c-btn c-btn-green" style="width:100%;justify-content:center;">Update Password</button>
+                    </form>
+                </div>
+
+                <!-- Joined Shops -->
+                <div class="c-card">
+                    <h3 class="c-section-title">Joined Shops 🏪</h3>
+                    <% if (customer.joinedShops && customer.joinedShops.length > 0) { %>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <% customer.joinedShops.forEach(shop => { %>
+                                <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--surface2);border-radius:10px;border:1px solid var(--border);">
+                                    <div>
+                                        <div style="font-weight:700;font-size:0.9rem;color:var(--text);"><%= shop.username %></div>
+                                        <div style="font-size:0.75rem;color:var(--text2);margin-top:2px;"><%= shop.businessCategory || 'General' %> <% if (shop.address) { %>· 📍 <%= shop.address %><% } %></div>
+                                    </div>
+                                    <form action="/customer/leave-shop" method="POST" onsubmit="return confirm('Are you sure you want to leave this shop? All pending orders will remain unchanged.');">
+                                        <input type="hidden" name="shopId" value="<%= shop._id %>">
+                                        <button type="submit" class="c-btn c-btn-red c-btn-sm" style="font-size:0.7rem;padding:4px 10px;">Leave Shop</button>
+                                    </form>
+                                </div>
+                            <% }) %>
+                        </div>
+                    <% } else { %>
+                        <div style="text-align:center;padding:24px;color:var(--muted);font-size:0.85rem;">
+                            You haven't joined any shops yet.
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openSupportModal(type) {
+            const modal = document.getElementById('supportModal');
+            const title = document.getElementById('modalSupportTitle');
+            const desc = document.getElementById('modalSupportDesc');
+            const typeInput = document.getElementById('supportType');
+            const msgInput = document.getElementById('supportMessage');
+            
+            typeInput.value = type;
+            msgInput.value = '';
+            
+            if (type === 'feedback') {
+                title.textContent = '💬 Send Feedback';
+                desc.textContent = 'Help us improve! Share your thoughts or suggestions with our team.';
+            } else {
+                title.textContent = '⚠️ Report an Issue';
+                desc.textContent = 'Encountered a problem or a bug? Tell us what went wrong so we can fix it.';
+            }
+            
+            modal.classList.add('open');
+        }
+
+        function closeSupportModal() {
+            document.getElementById('supportModal').classList.remove('open');
+        }
+
+        function showToast(msg, type) {
+            const toast = document.getElementById('customToast');
+            toast.textContent = msg;
+            toast.className = 'c-toast show ' + type;
+            setTimeout(() => {
+                toast.className = 'c-toast';
+            }, 3000);
+        }
+
+        async function submitSupportForm(e) {
+            e.preventDefault();
+            const type = document.getElementById('supportType').value;
+            const message = document.getElementById('supportMessage').value;
+            
+            try {
+                const response = await fetch('/feedback/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ type, message })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('Successfully submitted support request!', 'success');
+                    closeSupportModal();
+                } else {
+                    showToast(data.message || 'Submission failed.', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('An error occurred. Please try again.', 'error');
+            }
+        }
+    </script>
+</body>
+</html>
