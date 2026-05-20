@@ -1,271 +1,1085 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EasyShop — Connecting Local Shops With Their Customers</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script src="/js/theme.js"></script>
+    <title>EasyShop — Local Commerce, Reimagined</title>
+    <!-- <link rel="preconnect" href="https://fonts.googleapis.com"> -->
+    <!-- <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"> -->
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        :root[data-theme="dark"] {
-            --bg: #050508;
-            --bg2: #0d0d14;
-            --surface: rgba(255,255,255,0.04);
-            --surface2: rgba(255,255,255,0.07);
-            --border: rgba(255,255,255,0.08);
-            --border-hover: rgba(255,255,255,0.18);
-            --primary: #7c6aff;
-            --primary-soft: rgba(124,106,255,0.15);
-            --primary-glow: rgba(124,106,255,0.35);
-            --accent: #38bdf8;
-            --text: #f1f5f9;
-            --text2: #94a3b8;
-            --muted: #64748b;
-            --card-bg: rgba(255,255,255,0.04);
-            --shadow: rgba(0,0,0,0.6);
-        }
-        :root[data-theme="light"] {
-            --bg: #f0f4ff;
-            --bg2: #e8eef8;
-            --surface: rgba(255,255,255,0.9);
-            --surface2: rgba(255,255,255,0.7);
-            --border: rgba(0,0,0,0.08);
-            --border-hover: rgba(124,106,255,0.4);
-            --primary: #6c55ff;
-            --primary-soft: rgba(108,85,255,0.1);
-            --primary-glow: rgba(108,85,255,0.25);
-            --accent: #0ea5e9;
-            --text: #0f172a;
-            --text2: #475569;
-            --muted: #94a3b8;
-            --card-bg: rgba(255,255,255,0.85);
-            --shadow: rgba(0,0,0,0.12);
+        :root {
+            --bg:        #07070e;
+            --bg2:       #0d0d1c;
+            --bg3:       #12121f;
+            --surface:   rgba(255,255,255,0.035);
+            --surface-h: rgba(255,255,255,0.065);
+            --border:    rgba(255,255,255,0.07);
+            --border-h:  rgba(112,96,255,0.45);
+            --p:         #7060ff;
+            --p2:        #9d91ff;
+            --p-soft:    rgba(112,96,255,0.12);
+            --p-glow:    rgba(112,96,255,0.28);
+            --teal:      #00d4aa;
+            --teal-soft: rgba(0,212,170,0.10);
+            --teal-glow: rgba(0,212,170,0.22);
+            --text:      #eeeeff;
+            --text2:     #8888aa;
+            --text3:     #55556a;
+            --shadow:    rgba(0,0,0,0.7);
         }
 
+        html { scroll-behavior: smooth; }
+
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'system-ui', sans-serif;
             background: var(--bg);
             color: var(--text);
             min-height: 100vh;
-            transition: background 0.3s, color 0.3s;
-            background-image: radial-gradient(ellipse at 70% 10%, rgba(124,106,255,0.12), transparent 55%),
-                              radial-gradient(ellipse at 15% 90%, rgba(56,189,248,0.08), transparent 50%);
+            overflow-x: hidden;
         }
 
-        /* NAVBAR */
-        .top-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 18px 40px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            background: rgba(5,5,8,0.6);
-            backdrop-filter: blur(24px);
+        /* ── BLOBS ─────────────────────────────── */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            filter: blur(110px);
+            z-index: 0;
+            will-change: transform;
+        }
+        .blob-1 {
+            width: 520px; height: 520px;
+            background: radial-gradient(circle, rgba(112,96,255,0.18), transparent 70%);
+            top: -140px; right: -120px;
+        }
+        .blob-2 {
+            width: 380px; height: 380px;
+            background: radial-gradient(circle, rgba(0,212,170,0.13), transparent 70%);
+            bottom: 5%; left: -80px;
+        }
+        .blob-3 {
+            width: 260px; height: 260px;
+            background: radial-gradient(circle, rgba(112,96,255,0.10), transparent 70%);
+            top: 55%; left: 40%;
+        }
+
+        /* ── NAV ────────────────────────────────── */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 48px;
+            height: 68px;
+            background: rgba(7,7,14,0.75);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
             border-bottom: 1px solid var(--border);
             transition: background 0.3s;
         }
-        :root[data-theme="light"] .top-bar { background: rgba(240,244,255,0.8); }
-
-        .logo { font-size: 1.3rem; font-weight: 900; letter-spacing: -0.5px; }
-        .logo span { background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-
-        #themeToggleBtn {
-            width: 38px; height: 38px; border-radius: 10px;
-            background: var(--surface2); border: 1px solid var(--border);
-            cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
-            transition: all 0.2s;
+        .logo {
+            font-family: 'system-ui', sans-serif;
+            font-weight: 800;
+            font-size: 1.35rem;
+            letter-spacing: -0.5px;
         }
-        #themeToggleBtn:hover { border-color: var(--primary); transform: scale(1.1); }
+        .logo .lo-easy {
+            background: linear-gradient(110deg, var(--p2), var(--teal));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .logo .lo-shop { color: var(--text); }
 
-        /* HERO */
+        .nav-links { display: flex; gap: 36px; }
+        .nav-links a {
+            color: var(--text2); font-size: 0.88rem; font-weight: 500;
+            text-decoration: none; letter-spacing: 0.01em;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--text); }
+
+        .nav-cta {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 9px 22px;
+            background: var(--p-soft);
+            border: 1px solid rgba(112,96,255,0.35);
+            color: var(--p2);
+            border-radius: 100px;
+            font-size: 0.85rem; font-weight: 600;
+            text-decoration: none;
+            transition: all 0.22s;
+        }
+        .nav-cta:hover {
+            background: var(--p);
+            border-color: var(--p);
+            color: #fff;
+            box-shadow: 0 4px 20px var(--p-glow);
+        }
+
+        @media (max-width: 768px) {
+            nav { padding: 0 20px; }
+            .nav-links { display: none; }
+        }
+
+        /* ── HERO ───────────────────────────────── */
         .hero {
+            position: relative; z-index: 1;
+            padding: 164px 20px 80px;
             text-align: center;
-            padding: 72px 20px 56px;
         }
-        .hero-badge {
+
+        .hero-eyebrow {
             display: inline-flex; align-items: center; gap: 8px;
-            background: var(--primary-soft); border: 1px solid rgba(124,106,255,0.25);
-            color: var(--primary); padding: 6px 16px; border-radius: 100px;
-            font-size: 0.78rem; font-weight: 700; margin-bottom: 24px;
-            letter-spacing: 0.3px;
+            background: var(--p-soft);
+            border: 1px solid rgba(112,96,255,0.25);
+            color: var(--p2);
+            padding: 5px 16px; border-radius: 100px;
+            font-size: 0.75rem; font-weight: 600;
+            letter-spacing: 0.06em; text-transform: uppercase;
+            margin-bottom: 32px;
+            animation: fade-up 0.7s ease both;
         }
+        .eyebrow-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--p2);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%,100% { opacity: 1; transform: scale(1); }
+            50%      { opacity: 0.5; transform: scale(0.75); }
+        }
+
         .hero h1 {
-            font-size: clamp(2rem, 5vw, 3.6rem);
-            font-weight: 900;
-            letter-spacing: -2px;
-            line-height: 1.1;
-            margin-bottom: 16px;
+            font-family: 'system-ui', sans-serif;
+            font-size: clamp(2.8rem, 7vw, 5.4rem);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -2.5px;
+            margin-bottom: 22px;
+            animation: fade-up 0.7s 0.1s ease both;
         }
-        .hero h1 .highlight {
-            background: linear-gradient(135deg, var(--primary), var(--accent));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .grad-word {
+            background: linear-gradient(110deg, var(--p2) 20%, var(--teal) 80%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
         }
-        .hero p {
-            font-size: 1.1rem;
+
+        .hero-sub {
+            font-size: 1.05rem; line-height: 1.7;
             color: var(--text2);
-            max-width: 480px;
-            margin: 0 auto 48px;
-            line-height: 1.6;
+            max-width: 500px; margin: 0 auto 44px;
+            animation: fade-up 0.7s 0.2s ease both;
         }
 
-        /* CARDS */
-        .cards-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 0 20px;
+        .hero-btns {
+            display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+            margin-bottom: 72px;
+            animation: fade-up 0.7s 0.3s ease both;
         }
-        @media (max-width: 900px) { .cards-row { grid-template-columns: 1fr; max-width: 480px; } }
-
-        .role-card {
-            background: var(--card-bg);
+        .btn-hero-primary {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 14px 32px;
+            background: linear-gradient(135deg, var(--p), #5a4de0);
+            color: #fff; font-weight: 700; font-size: 0.95rem;
+            border-radius: 100px; border: none; text-decoration: none;
+            box-shadow: 0 8px 32px var(--p-glow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            animation: pulse-ring 2.8s ease infinite;
+        }
+        .btn-hero-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 40px var(--p-glow);
+        }
+        @keyframes pulse-ring {
+            0%   { box-shadow: 0 8px 32px var(--p-glow), 0 0 0 0 rgba(112,96,255,0.35); }
+            60%  { box-shadow: 0 8px 32px var(--p-glow), 0 0 0 14px rgba(112,96,255,0); }
+            100% { box-shadow: 0 8px 32px var(--p-glow), 0 0 0 0 rgba(112,96,255,0); }
+        }
+        .btn-hero-ghost {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 14px 32px;
+            background: var(--surface);
+            color: var(--text); font-weight: 600; font-size: 0.95rem;
+            border-radius: 100px;
             border: 1px solid var(--border);
-            border-radius: 24px;
-            padding: 36px 32px;
-            text-align: center;
-            transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
-            backdrop-filter: blur(12px);
-            position: relative;
-            overflow: hidden;
-        }
-        .role-card::before {
-            content: '';
-            position: absolute; inset: 0;
-            background: linear-gradient(135deg, var(--primary-soft), transparent 60%);
-            opacity: 0;
-            transition: opacity 0.3s;
-            pointer-events: none;
-        }
-        .role-card:hover { border-color: var(--border-hover); transform: translateY(-6px); box-shadow: 0 24px 60px var(--shadow); }
-        .role-card:hover::before { opacity: 1; }
-
-        .role-card .emoji { font-size: 3rem; margin-bottom: 16px; display: block; }
-        .role-card h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 10px; }
-        .role-card p { font-size: 0.85rem; color: var(--text2); line-height: 1.6; margin-bottom: 28px; }
-
-        .btn-group { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-        .btn {
-            padding: 11px 22px;
-            border-radius: 11px;
-            font-size: 0.85rem;
-            font-weight: 700;
-            cursor: pointer;
-            font-family: 'Inter', sans-serif;
             text-decoration: none;
             transition: all 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            border: none;
         }
-        .btn-primary { background: var(--primary); color: white; }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px var(--primary-glow); }
-        .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
-        .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+        .btn-hero-ghost:hover {
+            border-color: var(--border-h);
+            background: var(--p-soft);
+            color: var(--p2);
+        }
 
-        /* FEATURES */
-        .features {
-            max-width: 820px;
-            margin: 72px auto 0;
-            padding: 0 20px 80px;
+        /* STATS ROW */
+        .stats-row {
+            display: flex; justify-content: center; gap: 0;
+            max-width: 640px; margin: 0 auto;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            overflow: hidden;
+            animation: fade-up 0.7s 0.4s ease both;
+        }
+        .stat-item {
+            flex: 1; padding: 20px 24px; text-align: center;
+            border-right: 1px solid var(--border);
+        }
+        .stat-item:last-child { border-right: none; }
+        .stat-num {
+            font-family: 'system-ui', sans-serif;
+            font-size: 1.5rem; font-weight: 800;
+            background: linear-gradient(110deg, var(--p2), var(--teal));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 2px;
+        }
+        .stat-label { font-size: 0.72rem; color: var(--text3); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+
+        @media (max-width: 540px) {
+            .stats-row { flex-wrap: wrap; }
+            .stat-item { border-right: none; border-bottom: 1px solid var(--border); flex: 1 1 50%; }
+            .stat-item:last-child, .stat-item:nth-last-child(-n+2):nth-child(odd) { border-bottom: none; }
+        }
+
+        /* ── SECTION HEADER ─────────────────────── */
+        .section-label {
+            display: inline-block;
+            font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+            color: var(--p2);
+            margin-bottom: 14px;
+        }
+        .section-title {
+            font-family: 'system-ui', sans-serif;
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 800; letter-spacing: -1.5px;
+            line-height: 1.1; margin-bottom: 14px;
+        }
+        .section-sub {
+            font-size: 1rem; color: var(--text2); line-height: 1.6;
+            max-width: 440px;
+        }
+
+        /* ── ROLES SECTION ──────────────────────── */
+        .roles-section {
+            position: relative; z-index: 1;
+            max-width: 1200px; margin: 0 auto;
+            padding: 100px 24px;
+        }
+        .roles-header { text-align: center; margin-bottom: 56px; }
+        .roles-header .section-sub { margin: 0 auto; }
+
+        .roles-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        @media (max-width: 960px) { .roles-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; } }
+
+        .role-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px 36px;
+            position: relative; overflow: hidden;
+            transition: transform 0.35s cubic-bezier(0.23,1,0.32,1), border-color 0.3s, box-shadow 0.3s;
+        }
+        .role-card::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, var(--p-soft) 0%, transparent 55%);
+            opacity: 0; transition: opacity 0.35s; pointer-events: none;
+        }
+        .role-card:hover { transform: translateY(-6px); border-color: var(--border-h); box-shadow: 0 24px 60px var(--shadow), 0 0 40px var(--p-glow); }
+        .role-card:hover::after { opacity: 1; }
+
+        /* top accent bar */
+        .role-card .accent-bar {
+            width: 40px; height: 3px; border-radius: 100px;
+            margin-bottom: 28px;
+        }
+        .accent-purple { background: linear-gradient(90deg, var(--p), var(--p2)); }
+        .accent-teal   { background: linear-gradient(90deg, var(--teal), #38bdf8); }
+        .accent-gray   { background: linear-gradient(90deg, #444, #666); }
+
+        .role-icon {
+            width: 52px; height: 52px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+        }
+        .icon-purple { background: var(--p-soft); border: 1px solid rgba(112,96,255,0.2); }
+        .icon-teal   { background: var(--teal-soft); border: 1px solid rgba(0,212,170,0.2); }
+        .icon-gray   { background: rgba(255,255,255,0.05); border: 1px solid var(--border); }
+
+        .role-card h2 {
+            font-family: 'system-ui', sans-serif;
+            font-size: 1.3rem; font-weight: 800;
+            letter-spacing: -0.5px; margin-bottom: 10px;
+        }
+        .role-card .role-desc {
+            font-size: 0.875rem; color: var(--text2);
+            line-height: 1.7; margin-bottom: 28px;
+        }
+
+        .feature-list {
+            list-style: none; margin-bottom: 32px;
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .feature-list li {
+            font-size: 0.8rem; color: var(--text2);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .feature-list li::before {
+            content: '';
+            width: 16px; height: 16px; flex-shrink: 0;
+            border-radius: 50%;
+            background: var(--p-soft);
+            border: 1px solid rgba(112,96,255,0.3);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 8l2.5 2.5L12 5' stroke='%239d91ff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        }
+        .feature-list.teal li::before {
+            background: var(--teal-soft);
+            border-color: rgba(0,212,170,0.3);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 8l2.5 2.5L12 5' stroke='%2300d4aa' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        }
+        .feature-list.gray li::before {
+            background: rgba(255,255,255,0.05);
+            border-color: var(--border);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 8l2.5 2.5L12 5' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        }
+
+        .card-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-card-primary {
+            flex: 1; min-width: 90px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 11px 18px;
+            background: var(--p); color: #fff;
+            border-radius: 12px; border: none;
+            font-size: 0.84rem; font-weight: 700;
+            text-decoration: none; cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-card-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px var(--p-glow); }
+        .btn-card-primary.teal-btn { background: var(--teal); box-shadow: none; }
+        .btn-card-primary.teal-btn:hover { box-shadow: 0 8px 24px var(--teal-glow); }
+        .btn-card-outline {
+            flex: 1; min-width: 90px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 11px 18px;
+            background: transparent; color: var(--text2);
+            border-radius: 12px; border: 1px solid var(--border);
+            font-size: 0.84rem; font-weight: 600;
+            text-decoration: none; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-card-outline:hover { border-color: var(--border-h); color: var(--p2); background: var(--p-soft); }
+
+        /* admin-only single btn */
+        .btn-admin {
+            width: 100%;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 12px 20px;
+            background: rgba(255,255,255,0.05); color: var(--text2);
+            border-radius: 12px; border: 1px solid var(--border);
+            font-size: 0.84rem; font-weight: 600;
+            text-decoration: none; cursor: pointer;
+            transition: all 0.22s;
+        }
+        .btn-admin:hover { border-color: var(--border-h); color: var(--text); background: var(--p-soft); }
+
+        /* ── FEATURES STRIP ─────────────────────── */
+        .features-section {
+            position: relative; z-index: 1;
+            max-width: 1200px; margin: 0 auto;
+            padding: 0 24px 100px;
+        }
+        .features-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 16px;
         }
-        @media (max-width: 640px) { .features { grid-template-columns: 1fr; } }
+        @media (max-width: 700px) { .features-grid { grid-template-columns: 1fr; } }
 
-        .feature-item {
+        .feat-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--p);
+            border-radius: 16px;
+            padding: 28px 24px;
+            transition: transform 0.25s, border-color 0.25s;
+        }
+        .feat-card:nth-child(2) { border-left-color: var(--teal); }
+        .feat-card:nth-child(3) { border-left-color: #f472b6; }
+        .feat-card:hover { transform: translateY(-3px); border-top-color: var(--border-h); }
+
+        .feat-icon {
+            width: 40px; height: 40px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; margin-bottom: 14px;
+            background: var(--p-soft);
+        }
+        .feat-card:nth-child(2) .feat-icon { background: var(--teal-soft); }
+        .feat-card:nth-child(3) .feat-icon { background: rgba(244,114,182,0.1); }
+
+        .feat-card h3 { font-family: 'system-ui', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+        .feat-card p  { font-size: 0.82rem; color: var(--text2); line-height: 1.6; }
+
+        /* ── DIVIDER ─────────────────────────────── */
+        .section-divider {
+            max-width: 1200px; margin: 0 auto;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+        }
+
+        /* ── HOW IT WORKS ───────────────────────── */
+        .how-section {
+            position: relative; z-index: 1;
+            max-width: 1100px; margin: 0 auto;
+            padding: 100px 24px;
+        }
+        .how-header { text-align: center; margin-bottom: 72px; }
+        .how-header .section-sub { margin: 0 auto; }
+
+        .steps-list { display: flex; flex-direction: column; gap: 0; }
+
+        .step-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: center;
+            padding: 56px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .step-row:last-child { border-bottom: none; }
+        .step-row.reverse { direction: rtl; }
+        .step-row.reverse > * { direction: ltr; }
+        @media (max-width: 768px) {
+            .step-row { grid-template-columns: 1fr; direction: ltr; }
+            .step-row.reverse > * { direction: ltr; }
+        }
+
+        .step-text { }
+        .step-num {
+            font-family: 'system-ui', sans-serif;
+            font-size: 5rem; font-weight: 800;
+            line-height: 1;
+            color: rgba(112,96,255,0.10);
+            margin-bottom: -16px;
+            letter-spacing: -3px;
+        }
+        .step-text h3 {
+            font-family: 'system-ui', sans-serif;
+            font-size: 1.5rem; font-weight: 800;
+            letter-spacing: -0.5px; margin-bottom: 12px;
+        }
+        .step-text p { font-size: 0.9rem; color: var(--text2); line-height: 1.7; max-width: 380px; }
+
+        /* Mockup card (decorative) */
+        .mockup-card {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            min-height: 200px;
+            position: relative; overflow: hidden;
+        }
+        .mockup-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--p), var(--teal));
+        }
+        .mk-topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+        .mk-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .mk-d1 { background: #ff4d6d; }
+        .mk-d2 { background: #ffaa00; }
+        .mk-d3 { background: #00d4aa; }
+        .mk-title { font-size: 0.75rem; color: var(--text3); margin-left: auto; font-family: monospace; }
+        .mk-rows { display: flex; flex-direction: column; gap: 10px; }
+        .mk-row { height: 12px; background: var(--surface); border-radius: 6px; }
+        .mk-row-w30 { width: 30%; }
+        .mk-row-w60 { width: 60%; }
+        .mk-row-w80 { width: 80%; }
+        .mk-row-w45 { width: 45%; }
+        .mk-row-w70 { width: 70%; }
+        .mk-card-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 14px; }
+        .mk-mini-card {
+            border-radius: 10px; padding: 12px;
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 24px 20px;
-            text-align: center;
-            transition: all 0.25s;
         }
-        .feature-item:hover { border-color: var(--border-hover); transform: translateY(-2px); }
-        .feature-item .f-icon { font-size: 1.8rem; margin-bottom: 10px; display: block; }
-        .feature-item h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; }
-        .feature-item p { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+        .mk-mini-card .mk-tag {
+            height: 8px; border-radius: 4px; margin-bottom: 8px;
+        }
+        .mk-mini-card .mk-val { height: 14px; width: 60%; border-radius: 4px; background: var(--surface-h); }
+        .mk-scan-zone {
+            border: 2px dashed var(--border-h);
+            border-radius: 12px; padding: 20px;
+            text-align: center; margin-top: 12px;
+        }
+        .mk-scan-icon { font-size: 1.8rem; margin-bottom: 8px; }
+        .mk-scan-text { font-size: 0.7rem; color: var(--text3); }
+        .mk-ai-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            background: var(--p-soft); color: var(--p2);
+            border-radius: 100px; padding: 3px 10px;
+            font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em;
+            margin-top: 10px;
+        }
+        .mk-invite-code {
+            font-family: monospace; font-size: 1.6rem; font-weight: 700;
+            background: linear-gradient(110deg, var(--p2), var(--teal));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: 6px; text-align: center; padding: 16px 0;
+        }
+        .mk-share-row { display: flex; gap: 8px; margin-top: 12px; }
+        .mk-share-btn {
+            flex: 1; height: 32px; border-radius: 8px;
+            background: var(--surface); border: 1px solid var(--border);
+        }
+        .mk-order-row { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; background: var(--surface); margin-bottom: 8px; }
+        .mk-order-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--p-soft); flex-shrink: 0; }
+        .mk-order-info { flex: 1; }
+        .mk-order-line { height: 7px; border-radius: 4px; background: var(--surface-h); margin-bottom: 5px; }
+        .mk-order-sub { height: 6px; width: 55%; border-radius: 4px; background: var(--surface); }
+        .mk-status-pill {
+            font-size: 0.62rem; font-weight: 700; padding: 3px 8px;
+            border-radius: 100px; letter-spacing: 0.04em; white-space: nowrap;
+        }
+        .pill-green { background: rgba(0,212,170,0.12); color: var(--teal); border: 1px solid rgba(0,212,170,0.25); }
+        .pill-orange { background: rgba(255,170,0,0.12); color: #ffaa00; border: 1px solid rgba(255,170,0,0.25); }
 
-        /* FOOTER */
+        /* ── FOOTER ─────────────────────────────── */
         footer {
-            text-align: center;
-            padding: 24px;
+            position: relative; z-index: 1;
+            background: #060610;
             border-top: 1px solid var(--border);
-            color: var(--muted);
-            font-size: 0.78rem;
+            padding: 48px 24px 32px;
         }
+        .footer-inner {
+            max-width: 1100px; margin: 0 auto;
+            display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+        }
+        @media (max-width: 768px) { .footer-inner { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 480px) { .footer-inner { grid-template-columns: 1fr; } }
+
+        .footer-brand .logo { font-size: 1.2rem; margin-bottom: 12px; display: block; }
+        .footer-brand p { font-size: 0.82rem; color: var(--text3); line-height: 1.7; max-width: 220px; }
+
+        .footer-col h4 {
+            font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--text2);
+            margin-bottom: 16px;
+        }
+        .footer-col a {
+            display: block; font-size: 0.83rem;
+            color: var(--text3); text-decoration: none;
+            margin-bottom: 10px; transition: color 0.2s;
+        }
+        .footer-col a:hover { color: var(--p2); }
+
+        .footer-bottom {
+            max-width: 1100px; margin: 40px auto 0;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 12px;
+            font-size: 0.78rem; color: var(--text3);
+        }
+        .footer-bottom a { color: var(--text3); text-decoration: none; transition: color 0.2s; }
+        .footer-bottom a:hover { color: var(--p2); }
+
+        /* ── ANIMATIONS ─────────────────────────── */
+        @keyframes fade-up {
+            from { opacity: 0; transform: translateY(28px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .reveal {
+            opacity: 0; transform: translateY(28px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .reveal-d1 { transition-delay: 0.1s; }
+        .reveal-d2 { transition-delay: 0.2s; }
+        .reveal-d3 { transition-delay: 0.3s; }
+
+        /* scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: rgba(112,96,255,0.3); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--p); }
+        ::selection { background: rgba(112,96,255,0.3); }
     </style>
 </head>
 <body>
-    <div class="top-bar">
-        <div class="logo"><span>Easy</span>Shop</div>
-        <button id="themeToggleBtn" onclick="toggleTheme()" title="Toggle theme">🌙</button>
-    </div>
 
-    <div class="hero">
-        <div class="hero-badge">✨ Local Commerce, Reimagined</div>
-        <h1>Connecting <span class="highlight">Local Shops</span><br>With Their Customers</h1>
-        <p>Manage inventory, track sales, and grow your local business — or discover and order from shops near you.</p>
-    </div>
+    <!-- Atmospheric blobs -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
 
-    <div class="cards-row">
-        <!-- Shopkeeper Card -->
-        <div class="role-card">
-            <span class="emoji">🏪</span>
-            <h2>Shop Owner</h2>
-            <p>Manage your inventory, track sales, view real-time analytics, and grow your local business with powerful tools.</p>
-            <div class="btn-group">
-                <a href="/seller/login" class="btn btn-primary">🔑 Login</a>
-                <a href="/seller/login?mode=register" class="btn btn-outline">📝 Register</a>
+    <!-- ── NAV ──────────────────────────────── -->
+    <nav>
+        <div class="logo">
+            <span class="lo-easy">Easy</span><span class="lo-shop">Shop</span>
+        </div>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#how">How It Works</a>
+            <a href="#portals">Portals</a>
+        </div>
+        <a href="/seller/login" class="nav-cta">Get Started →</a>
+    </nav>
+
+    <!-- ── HERO ─────────────────────────────── -->
+    <section class="hero" style="position:relative;">
+        <canvas id="net-canvas" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.9;"></canvas>
+        <div class="hero-eyebrow">
+            <span class="eyebrow-dot"></span>
+            Local Commerce, Reimagined
+        </div>
+        <h1>
+            Connect Your Shop.<br>
+            <span class="grad-word">Serve Your Community.</span>
+        </h1>
+        <p class="hero-sub">
+            Manage inventory, track real-time sales, scan products with AI,
+            and let customers order directly — all in one platform.
+        </p>
+        <div class="hero-btns">
+            <!-- <a href="/seller/login?mode=register" class="btn-hero-primary">
+                Start for Free →
+            </a> -->
+            <a href="#portals" class="btn-hero-ghost">
+                Explore Portals ↓
+            </a>
+        </div>
+        <div class="stats-row">
+            <div class="stat-item">
+                <div class="stat-num">500+</div>
+                <div class="stat-label">Shops</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">10K+</div>
+                <div class="stat-label">Products</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">99.9%</div>
+                <div class="stat-label">Uptime</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">AI</div>
+                <div class="stat-label">Powered</div>
             </div>
         </div>
-        <!-- Customer Card -->
-        <div class="role-card">
-            <span class="emoji">🛍️</span>
-            <h2>Customer</h2>
-            <p>Browse local shops, place orders, track your deliveries in real-time, and support your community.</p>
-            <div class="btn-group">
-                <a href="/customer/login" class="btn btn-primary">🔑 Login</a>
-                <a href="/customer/register" class="btn btn-outline">📝 Register</a>
+    </section>
+
+    <!-- ── ROLES SECTION ─────────────────────── -->
+    <section class="roles-section" id="portals">
+        <div class="roles-header reveal">
+            <span class="section-label">Three Portals</span>
+            <h2 class="section-title">One platform.<br>Three powerful portals.</h2>
+            <p class="section-sub">Each role gets a tailored experience built for exactly what they need to do.</p>
+        </div>
+
+        <div class="roles-grid">
+            <!-- Shop Owner -->
+            <div class="role-card reveal reveal-d1">
+                <div class="accent-bar accent-purple"></div>
+                <div class="role-icon icon-purple">🏪</div>
+                <h2>Shop Owner</h2>
+                <p class="role-desc">Manage your entire inventory, track real-time sales, and grow your local business with powerful tools built for Indian kiranas.</p>
+                <ul class="feature-list">
+                    <li>AI-powered product scanning</li>
+                    <li>Real-time stock alerts</li>
+                    <li>Sales analytics dashboard</li>
+                    <li>OTP-secured account</li>
+                </ul>
+                <div class="card-btns">
+                    <a href="/seller/login" class="btn-card-primary">🔑 Login</a>
+                    <a href="/seller/login?mode=register" class="btn-card-outline">📝 Register</a>
+                </div>
+            </div>
+
+            <!-- Customer -->
+            <div class="role-card reveal reveal-d2">
+                <div class="accent-bar accent-teal"></div>
+                <div class="role-icon icon-teal">🛍️</div>
+                <h2>Customer</h2>
+                <p class="role-desc">Browse local shops near you, place orders, track your deliveries live, and support the businesses in your community.</p>
+                <ul class="feature-list teal">
+                    <li>Join shops via invite code</li>
+                    <li>Live order tracking</li>
+                    <li>Persistent cart across devices</li>
+                    <li>Discount code support</li>
+                </ul>
+                <div class="card-btns">
+                    <a href="/customer/login" class="btn-card-primary teal-btn">🔑 Login</a>
+                    <a href="/customer/register" class="btn-card-outline">📝 Register</a>
+                </div>
+            </div>
+
+            <!-- Admin -->
+            <div class="role-card reveal reveal-d3">
+                <div class="accent-bar accent-gray"></div>
+                <div class="role-icon icon-gray">⚙️</div>
+                <h2>System Admin</h2>
+                <p class="role-desc">Monitor platform statistics, manage sellers and customers, review feedback, and maintain the overall health of the ecosystem.</p>
+                <ul class="feature-list gray">
+                    <li>Platform-wide analytics</li>
+                    <li>Seller & customer moderation</li>
+                    <li>Sales log oversight</li>
+                    <li>Feedback resolution</li>
+                </ul>
+                <div class="card-btns">
+                    <a href="/admin/login" class="btn-admin">🔑 Admin Login</a>
+                </div>
             </div>
         </div>
-        <!-- Admin Card -->
-        <div class="role-card">
-            <span class="emoji">⚙️</span>
-            <h2>System Admin</h2>
-            <p>Monitor platform statistics, approve local shops, analyze sales logs, and manage the platform directly.</p>
-            <div class="btn-group">
-                <a href="/admin/login" class="btn btn-primary" style="background: var(--muted); border: 1px solid var(--border);">🔑 Admin Login</a>
+    </section>
+
+    <!-- ── FEATURES STRIP ────────────────────── -->
+    <div class="section-divider"></div>
+    <section class="features-section" id="features" style="padding-top: 80px;">
+        <div style="text-align:center; margin-bottom: 48px;" class="reveal">
+            <span class="section-label">Core Capabilities</span>
+            <h2 class="section-title">Built different.</h2>
+        </div>
+        <div class="features-grid">
+            <div class="feat-card reveal reveal-d1">
+                <div class="feat-icon">⚡</div>
+                <h3>Real-Time Updates</h3>
+                <p>Socket.io-powered live inventory sync and order tracking. Every connected screen updates instantly — no refresh needed.</p>
+            </div>
+            <div class="feat-card reveal reveal-d2">
+                <div class="feat-icon">🔒</div>
+                <h3>Invite-Only Shops</h3>
+                <p>6-character invite codes give shopkeepers full control over who joins their storefront — private and secure by design.</p>
+            </div>
+            <div class="feat-card reveal reveal-d3">
+                <div class="feat-icon">📊</div>
+                <h3>Sales Analytics</h3>
+                <p>PostgreSQL-powered transaction logs deliver accurate revenue reports, best-seller rankings, and monthly growth insights.</p>
             </div>
         </div>
-    </div>
+    </section>
+    <div class="section-divider"></div>
 
-    <div class="features">
-        <div class="feature-item">
-            <span class="f-icon">⚡</span>
-            <h3>Real-Time Updates</h3>
-            <p>Socket.io powered live inventory and order status updates</p>
+    <!-- ── HOW IT WORKS ──────────────────────── -->
+    <section class="how-section" id="how">
+        <div class="how-header reveal">
+            <span class="section-label">Process</span>
+            <h2 class="section-title">From signup to<br>sales in minutes.</h2>
+            <p class="section-sub">No complex setup. No IT team. Just open your browser and start selling.</p>
         </div>
-        <div class="feature-item">
-            <span class="f-icon">🔒</span>
-            <h3>Invite-Only Shops</h3>
-            <p>Shopkeepers share invite codes — private, secure shopping</p>
-        </div>
-        <div class="feature-item">
-            <span class="f-icon">📊</span>
-            <h3>Sales Analytics</h3>
-            <p>PostgreSQL-powered analytics — revenue, best sellers, insights</p>
-        </div>
-    </div>
 
-    <footer>© 2026 EasyShop · BEE-1 Sem-4 Project · <a href="/admin/login" style="color: var(--muted); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--muted)'">⚙️ Admin Portal</a></footer>
+        <div class="steps-list">
+            <!-- Step 1 -->
+            <div class="step-row reveal">
+                <div class="step-text">
+                    <div class="step-num">01</div>
+                    <h3>Create your shop account</h3>
+                    <p>Register in seconds with your email. Set up your business profile, add your GST number, and choose your category. Your unique invite code is generated automatically.</p>
+                </div>
+                <div class="mockup-card">
+                    <div class="mk-topbar">
+                        <div class="mk-dot mk-d1"></div>
+                        <div class="mk-dot mk-d2"></div>
+                        <div class="mk-dot mk-d3"></div>
+                        <div class="mk-title">register.ejs</div>
+                    </div>
+                    <div class="mk-rows">
+                        <div class="mk-row mk-row-w30"></div>
+                        <div class="mk-row mk-row-w80"></div>
+                        <div class="mk-row mk-row-w60"></div>
+                        <div class="mk-row mk-row-w45"></div>
+                        <div class="mk-row mk-row-w70"></div>
+                    </div>
+                    <div style="margin-top:16px; display:flex; gap:8px;">
+                        <div style="height:36px; flex:1; border-radius:10px; background:var(--p-soft); border:1px solid rgba(112,96,255,0.3);"></div>
+                        <div style="height:36px; flex:2; border-radius:10px; background:var(--p); opacity:0.7;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="step-row reverse reveal">
+                <div class="step-text">
+                    <div class="step-num">02</div>
+                    <h3>Add products via AI scan</h3>
+                    <p>Snap a photo of any product. Google Gemini 2.5 Flash analyzes the image and automatically fills in the name, price, and category. Catalogue building has never been faster.</p>
+                </div>
+                <div class="mockup-card">
+                    <div class="mk-topbar">
+                        <div class="mk-dot mk-d1"></div>
+                        <div class="mk-dot mk-d2"></div>
+                        <div class="mk-dot mk-d3"></div>
+                        <div class="mk-title">ai-scan</div>
+                    </div>
+                    <div class="mk-scan-zone">
+                        <div class="mk-scan-icon">🤖</div>
+                        <div class="mk-scan-text">Drop product image to auto-fill</div>
+                        <div class="mk-ai-badge">✦ Gemini 2.5 Flash</div>
+                    </div>
+                    <div class="mk-card-row">
+                        <div class="mk-mini-card"><div class="mk-tag" style="background:var(--p-soft);"></div><div class="mk-val"></div></div>
+                        <div class="mk-mini-card"><div class="mk-tag" style="background:var(--teal-soft);"></div><div class="mk-val"></div></div>
+                        <div class="mk-mini-card"><div class="mk-tag" style="background:rgba(244,114,182,0.15);"></div><div class="mk-val"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="step-row reveal">
+                <div class="step-text">
+                    <div class="step-num">03</div>
+                    <h3>Share your invite code</h3>
+                    <p>Every shop gets a unique 6-character code. Share it via WhatsApp, print it on a receipt, or display it at your counter. Customers scan in and join your private storefront instantly.</p>
+                </div>
+                <div class="mockup-card">
+                    <div class="mk-topbar">
+                        <div class="mk-dot mk-d1"></div>
+                        <div class="mk-dot mk-d2"></div>
+                        <div class="mk-dot mk-d3"></div>
+                        <div class="mk-title">invite</div>
+                    </div>
+                    <div style="font-size:0.7rem; color:var(--text3); margin-bottom:4px;">Your store code</div>
+                    <div class="mk-invite-code">A3F7D2</div>
+                    <div class="mk-share-row">
+                        <div class="mk-share-btn"></div>
+                        <div class="mk-share-btn"></div>
+                        <div class="mk-share-btn" style="flex:0.5;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="step-row reverse reveal">
+                <div class="step-text">
+                    <div class="step-num">04</div>
+                    <h3>Watch orders roll in</h3>
+                    <p>Customers browse and order from your shop. You get an instant Socket.io notification, confirm the order, and update the status. They track delivery live — everyone stays in sync.</p>
+                </div>
+                <div class="mockup-card">
+                    <div class="mk-topbar">
+                        <div class="mk-dot mk-d1"></div>
+                        <div class="mk-dot mk-d2"></div>
+                        <div class="mk-dot mk-d3"></div>
+                        <div class="mk-title">orders</div>
+                    </div>
+                    <div class="mk-order-row">
+                        <div class="mk-order-avatar"></div>
+                        <div class="mk-order-info">
+                            <div class="mk-order-line"></div>
+                            <div class="mk-order-sub"></div>
+                        </div>
+                        <span class="mk-status-pill pill-green">Delivered</span>
+                    </div>
+                    <div class="mk-order-row">
+                        <div class="mk-order-avatar" style="background:var(--teal-soft);"></div>
+                        <div class="mk-order-info">
+                            <div class="mk-order-line"></div>
+                            <div class="mk-order-sub"></div>
+                        </div>
+                        <span class="mk-status-pill pill-orange">Pending</span>
+                    </div>
+                    <div class="mk-order-row" style="opacity:0.5;">
+                        <div class="mk-order-avatar" style="background:rgba(244,114,182,0.15);"></div>
+                        <div class="mk-order-info">
+                            <div class="mk-order-line"></div>
+                            <div class="mk-order-sub"></div>
+                        </div>
+                        <span class="mk-status-pill pill-green">Ready</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── FOOTER ────────────────────────────── -->
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="logo">
+                    <span class="lo-easy">Easy</span><span class="lo-shop">Shop</span>
+                </span>
+                <p>The operating platform for local Indian retail. Connecting shop owners with the customers who already trust them.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Platform</h4>
+                <a href="#portals">Shop Owner</a>
+                <a href="#portals">Customer</a>
+                <a href="#features">Features</a>
+            </div>
+            <div class="footer-col">
+                <h4>How It Works</h4>
+                <a href="#how">Register</a>
+                <a href="#how">AI Scan</a>
+                <a href="#how">Invite Code</a>
+            </div>
+            <div class="footer-col">
+                <h4>Project</h4>
+                <a href="#">BEE-1 Sem-4</a>
+                <a href="/admin/login">Admin Portal</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 EasyShop · BEE-1 Sem-4 Project</span>
+            <a href="/admin/login">⚙️ Admin Portal</a>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll reveal
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+        }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Parallax blobs
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(() => {
+                const s = window.scrollY;
+                const b1 = document.querySelector('.blob-1');
+                const b2 = document.querySelector('.blob-2');
+                const b3 = document.querySelector('.blob-3');
+                if (b1) b1.style.transform = `translateY(${s * 0.12}px)`;
+                if (b2) b2.style.transform = `translateY(${s * -0.08}px)`;
+                if (b3) b3.style.transform = `translateY(${s * 0.05}px)`;
+                ticking = false;
+            });
+        }, { passive: true });
+        // Particle network effect
+const canvas = document.getElementById('net-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles;
+function resize() {
+    W = canvas.width = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+}
+function Particle() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.vx = (Math.random() - 0.5) * 1.2;
+    this.vy = (Math.random() - 0.5) * 0.4;
+}
+function init() {
+    resize();
+    particles = Array.from({length: 130}, () => new Particle());
+}
+function draw() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > W) p.vx *= -1;
+        if (p.y < 0 || p.y > H) p.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(112,96,255,0.7)';
+        ctx.fill();
+    });
+    particles.forEach((a, i) => {
+        particles.slice(i+1).forEach(b => {
+            const d = Math.hypot(a.x-b.x, a.y-b.y);
+            if (d < 150) {
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = `rgba(140,120,255,${0.4*(1-d/150)})`;
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+}
+        });
+    });
+    requestAnimationFrame(draw);
+}
+window.addEventListener('resize', init);
+init(); draw();
+    </script>
+    <!-- <canvas id="net-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.55;"></canvas>
+    <script>
+const canvas = document.getElementById('net-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles, mouse = {x: -999, y: -999};
+
+function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+}
+
+function Particle() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.vx = (Math.random() - 0.5) * 1.2;
+    this.vy = (Math.random() - 0.5) * 1.2;
+    this.baseVx = this.vx;
+    this.baseVy = this.vy;
+}
+
+function init() {
+    resize();
+    particles = Array.from({length: 130}, () => new Particle());
+}
+
+window.addEventListener('mousemove', (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    particles.forEach(p => {
+        const dx = mouse.x - p.x;
+        const dy = mouse.y - p.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 180) {
+            const force = (180 - dist) / 180;
+            p.vx += (dx / dist) * force * 2.5;
+            p.vy += (dy / dist) * force * 2.5;
+        }
+    });
+});
+
+function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    particles.forEach(p => {
+        // Gradually return to base speed
+        p.vx = p.vx * 0.92 + p.baseVx * 0.08;
+        p.vy = p.vy * 0.92 + p.baseVy * 0.08;
+
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > W) p.vx *= -1;
+        if (p.y < 0 || p.y > H) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(160,140,255,1)';
+        ctx.fill();
+    });
+
+    particles.forEach((a, i) => {
+        particles.slice(i + 1).forEach(b => {
+            const d = Math.hypot(a.x - b.x, a.y - b.y);
+            if (d < 150) {
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.strokeStyle = `rgba(140,120,255,${0.4 * (1 - d / 150)})`;
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+            }
+        });
+    });
+
+    requestAnimationFrame(draw);
+}
+
+window.addEventListener('resize', init);
+init();
+draw();
+</script> -->
 </body>
+
 </html>
