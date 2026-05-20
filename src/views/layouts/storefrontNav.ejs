@@ -1,0 +1,95 @@
+<%
+  let resolvedCartCount = 0;
+  if (typeof cartCount !== 'undefined') {
+      resolvedCartCount = cartCount;
+  } else if (typeof items !== 'undefined') {
+      resolvedCartCount = items.reduce((a, i) => a + i.quantity, 0);
+  }
+%>
+<nav class="c-navbar storefront-nav">
+    <a href="/customer/dashboard" class="c-nav-logo"><span>EASY</span>SHOP</a>
+    <div class="c-shop-name-display" style="font-weight:700;color:var(--text);font-size:1.1rem;display:flex;align-items:center;gap:6px;">
+        🏪 <%= shop.username %>
+    </div>
+    
+    <!-- Desktop Links (Hidden on Mobile) -->
+    <div class="c-nav-desktop-links c-nav-right">
+        <a href="/shop/<%= shop.username %>/cart" class="c-user-chip" style="background:var(--primary-soft);color:var(--primary);padding:8px 16px;border-radius:10px;text-decoration:none;font-weight:700;font-size:0.85rem;display:flex;align-items:center;gap:6px;">
+            🛒 Cart (<%= resolvedCartCount %>)
+        </a>
+        <a href="/customer/orders?shop=<%= shop._id %>" class="c-user-chip" style="background:var(--surface2);color:var(--text);padding:8px 16px;border-radius:10px;text-decoration:none;font-weight:700;font-size:0.85rem;display:flex;align-items:center;gap:6px;">
+            📦 My Orders
+        </a>
+        <a href="/customer/dashboard" class="c-btn c-btn-outline c-btn-sm">⚡ Dashboard</a>
+    </div>
+
+    <!-- Mobile Hamburger Menu Button -->
+    <div class="c-nav-mobile-hamburger c-hamburger" onclick="toggleStorefrontMobileMenu(event)">
+        ☰
+        <div class="c-menu" id="storefrontMobileMenu" onclick="event.stopPropagation()">
+            <a href="/shop/<%= shop.username %>/cart">🛒 Cart (<%= resolvedCartCount %>)</a>
+            <a href="/customer/orders?shop=<%= shop._id %>">📦 My Orders</a>
+            <a href="/customer/dashboard">⚡ Dashboard</a>
+            <button onclick="toggleTheme()">🌗 Light/Dark Mode</button>
+            <a href="/customer/logout" class="danger" style="border-top: 1px solid var(--border); margin-top: 4px; padding-top: 8px;">🚪 Sign Out</a>
+        </div>
+    </div>
+</nav>
+
+<style>
+    .c-nav-desktop-links {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .c-nav-mobile-hamburger {
+        display: none;
+    }
+    .c-shop-name-display {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 300px;
+    }
+    
+    @media (max-width: 768px) {
+        .c-nav-desktop-links {
+            display: none !important;
+        }
+        .c-nav-mobile-hamburger {
+            display: block !important;
+            position: relative;
+        }
+        .storefront-nav {
+            padding: 0 16px !important;
+        }
+        .c-shop-name-display {
+            font-size: 0.92rem !important;
+            max-width: 140px;
+        }
+        .c-nav-logo {
+            font-size: 1rem !important;
+        }
+    }
+</style>
+
+<script>
+    function toggleStorefrontMobileMenu(e) {
+        e.stopPropagation();
+        const menu = document.getElementById('storefrontMobileMenu');
+        if (menu) {
+            menu.classList.toggle('show');
+        }
+    }
+
+    // Close storefront mobile menu when clicking outside
+    window.addEventListener('click', function(e) {
+        const menu = document.getElementById('storefrontMobileMenu');
+        const hamburger = document.querySelector('.c-nav-mobile-hamburger');
+        if (menu && menu.classList.contains('show')) {
+            if (hamburger && !hamburger.contains(e.target)) {
+                menu.classList.remove('show');
+            }
+        }
+    });
+</script>
