@@ -51,11 +51,14 @@ const login = async (req, res) => {
             { expiresIn: '1d' }                                      // Token expires in 1 day
         );
 
-        // Send both session (handled by cookie) and JWT token in response
-        res.json({
-            message: 'Login Successful!',
-            user: result.user,
-            token // Client can store this in localStorage for JWT-based auth
+        // Ensure session is persisted before responding
+        req.session.save(err => {
+            if (err) console.error('Session save error:', err);
+            res.json({
+                message: 'Login Successful!',
+                user: result.user,
+                token
+            });
         });
     } else {
         res.status(401).json({ message: 'Invalid credentials!' });

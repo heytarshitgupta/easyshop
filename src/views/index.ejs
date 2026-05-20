@@ -116,13 +116,13 @@
         /* CARDS */
         .cards-row {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(3, 1fr);
             gap: 24px;
-            max-width: 820px;
+            max-width: 1100px;
             margin: 0 auto;
             padding: 0 20px;
         }
-        @media (max-width: 640px) { .cards-row { grid-template-columns: 1fr; } }
+        @media (max-width: 900px) { .cards-row { grid-template-columns: 1fr; max-width: 480px; } }
 
         .role-card {
             background: var(--card-bg);
@@ -235,6 +235,15 @@
             <div class="btn-group">
                 <a href="/customer/login" class="btn btn-primary">🔑 Login</a>
                 <a href="/customer/register" class="btn btn-outline">📝 Register</a>
+            </div>
+        </div>
+        <!-- Admin Card -->
+        <div class="role-card">
+            <span class="emoji">⚙️</span>
+            <h2>System Admin</h2>
+            <p>Monitor platform statistics, approve local shops, analyze sales logs, and manage the platform directly.</p>
+            <div class="btn-group">
+                <a href="/admin/login" class="btn btn-primary" style="background: var(--muted); border: 1px solid var(--border);">🔑 Admin Login</a>
             </div>
         </div>
     </div>

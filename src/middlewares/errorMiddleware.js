@@ -1,5 +1,9 @@
 // Global Error Handling Middleware
 const errorMiddleware = (err, req, res, next) => {
+    // If response already sent, delegate to default Express error handler
+    if (res.headersSent) {
+        return next(err);
+    }
     const statusCode = err.statusCode || 500;
     console.error(`[ERROR] ${err.stack}`);
     

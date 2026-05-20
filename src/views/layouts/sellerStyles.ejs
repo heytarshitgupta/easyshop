@@ -83,19 +83,19 @@ a{text-decoration:none;color:inherit}
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:24px}
 .stat-card{background:#111128;border:1px solid #22223A;border-radius:var(--radius);padding:18px 20px;transition:var(--transition);position:relative;overflow:hidden}
 :root[data-theme="light"] .stat-card {
-  background: #111128 !important;
-  border: 1px solid #22223A !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
   box-shadow: var(--shadow) !important;
-  color: #FFFFFF !important;
+  color: var(--text) !important;
 }
 :root[data-theme="light"] .stat-card .stat-label {
-  color: #8B8B9E !important;
+  color: var(--text2) !important;
 }
 :root[data-theme="light"] .stat-card .stat-value.purple { color: #6C63FF !important; }
-:root[data-theme="light"] .stat-card .stat-value.blue { color: #00D4FF !important; }
-:root[data-theme="light"] .stat-card .stat-value.green { color: #00D68F !important; }
-:root[data-theme="light"] .stat-card .stat-value.red { color: #FF4757 !important; }
-:root[data-theme="light"] .stat-card .stat-value.yellow { color: #FFB800 !important; }
+:root[data-theme="light"] .stat-card .stat-value.blue { color: #0088CC !important; }
+:root[data-theme="light"] .stat-card .stat-value.green { color: #059669 !important; }
+:root[data-theme="light"] .stat-card .stat-value.red { color: #EF4444 !important; }
+:root[data-theme="light"] .stat-card .stat-value.yellow { color: #D97706 !important; }
 :root[data-theme="light"] .stat-card .btn-primary { background: linear-gradient(135deg, #6C63FF, #00D4FF) !important; color: #fff !important; }
 :root[data-theme="light"] .stat-card .btn-success { background: var(--success) !important; color: #fff !important; }
 .stat-card:hover{border-color:var(--border-hover);transform:translateY(-2px);box-shadow:0 8px 32px rgba(108,99,255,0.15)}

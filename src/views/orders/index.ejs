@@ -1,31 +1,35 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EasyShop | Order Management</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <%- include('../layouts/sellerStyles') %>
     <style>
-        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-        :root[data-theme="dark"]{
-            --bg:#050508;--surface:rgba(255,255,255,0.04);--surface2:rgba(255,255,255,0.06);
-            --border:rgba(255,255,255,0.06);--border-hover:rgba(255,255,255,0.12);
-            --primary:#7c6aff;--primary-soft:rgba(124,106,255,0.12);--primary-glow:rgba(124,106,255,0.3);
-            --accent:#38bdf8;--accent-soft:rgba(56,189,248,0.12);
-            --green:#34d399;--green-soft:rgba(52,211,153,0.12);
-            --red:#f87171;--red-soft:rgba(248,113,113,0.12);
-            --yellow:#fbbf24;--yellow-soft:rgba(251,191,36,0.12);
-            --blue:#60a5fa;--blue-soft:rgba(96,165,250,0.12);
-            --text:#f1f5f9;--text-secondary:#94a3b8;--muted:#64748b;
+        :root, :root[data-theme="dark"], :root[data-theme="light"] {
+            --bg: var(--bg);
+            --surface: var(--bg-card);
+            --surface2: var(--bg-elevated);
+            --border: var(--border);
+            --border-hover: var(--border-hover);
+            --primary: var(--accent);
+            --primary-soft: var(--accent-soft);
+            --primary-glow: var(--accent-glow);
+            --accent: var(--accent2);
+            --accent-soft: var(--accent2-soft);
+            --green: var(--success);
+            --green-soft: var(--success-soft);
+            --red: var(--danger);
+            --red-soft: var(--danger-soft);
+            --yellow: var(--warning);
+            --yellow-soft: var(--warning-soft);
+            --blue: var(--info);
+            --blue-soft: var(--info-soft);
+            --text: var(--text);
+            --text-secondary: var(--text2);
+            --muted: var(--text3);
         }
-        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
-        .navbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:56px;background:rgba(5,5,8,0.85);backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid var(--border);}
-        .nav-logo{font-size:1.1rem;font-weight:800;letter-spacing:-0.5px;text-decoration:none;color:var(--text);}
-        .nav-logo span{background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
-        .nav-right{display:flex;align-items:center;gap:10px;}
-        .nav-link{padding:8px 14px;border-radius:8px;font-size:0.82rem;font-weight:600;color:var(--muted);text-decoration:none;transition:all 0.2s;}
-        .nav-link:hover{color:var(--text);background:var(--surface2);}
-        .nav-link.active{color:var(--primary);background:var(--primary-soft);}
+
         .container{max-width:1100px;margin:0 auto;padding:28px 20px 60px;}
         .page-header{margin-bottom:24px;}
         .page-header h2{font-size:1.6rem;font-weight:900;letter-spacing:-0.8px;background:linear-gradient(135deg,var(--text) 40%,var(--muted));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
@@ -66,13 +70,24 @@
     </style>
 </head>
 <body>
-    <nav class="navbar">
-        <a href="/seller/dashboard" class="nav-logo"><span>Easy</span>Shop</a>
-        <div class="nav-right">
-            <span style="color:var(--muted);font-size:0.8rem;">👤 <%= username %></span>
-            <a href="/seller/dashboard" class="nav-link">Dashboard</a>
-            <a href="/seller/orders" class="nav-link active">Orders</a>
-            <a href="/seller/profile" class="nav-link">Profile</a>
+    <!-- NAVBAR -->
+    <nav class="s-nav">
+        <a href="/seller/dashboard" class="s-nav-logo"><span>EASY</span>SHOP</a>
+        <div class="s-nav-right">
+            <a href="/seller/profile" class="s-user-chip">
+                <div class="s-avatar"><%= username.charAt(0).toUpperCase() %></div>
+                <%= username %>
+            </a>
+            <div class="s-hamburger" onclick="this.querySelector('.s-menu').classList.toggle('show')">
+                ☰
+                <div class="s-menu" onclick="event.stopPropagation()">
+                    <a href="/seller/profile">👤 Profile</a>
+                    <a href="/seller/dashboard">📦 Dashboard</a>
+                    <a href="/seller/orders">📋 Orders</a>
+                    <button onclick="toggleTheme()">🌗 Light/Dark Mode</button>
+                    <button class="danger" onclick="logout()">🚪 Sign Out</button>
+                </div>
+            </div>
         </div>
     </nav>
 
@@ -178,6 +193,20 @@
                 toast.classList.remove('show');
                 window.location.reload();
             }, 4000);
+        });
+
+        // UTILS
+        async function logout() {
+            localStorage.removeItem('jwtToken');
+            await fetch('/seller/logout', { method: 'POST' });
+            window.location.href = '/seller/login';
+        }
+
+        // Close dropdowns on outside click
+        window.addEventListener('click', e => {
+            if (!e.target.closest('.s-hamburger')) {
+                document.querySelectorAll('.s-menu').forEach(m => m.classList.remove('show'));
+            }
         });
     </script>
 </body>

@@ -44,8 +44,11 @@ const updateOrderStatus = async (req, res) => {
         const oldStatus = order.status;
         order.status = status;
 
-        // If status is updated to confirmed AND stock was not deducted yet
-        if (status === 'confirmed' && !order.stockDeducted) {
+        const allowedDeductStatuses = ['confirmed', 'ready', 'delivered'];
+        const allowedRestoreStatuses = ['cancelled', 'pending'];
+
+        // If status is updated to confirmed/ready/delivered AND stock was not deducted yet
+        if (allowedDeductStatuses.includes(status) && !order.stockDeducted) {
             for (let item of order.items) {
                 const product = await Product.findById(item.productId);
                 if (product) {
@@ -68,8 +71,8 @@ const updateOrderStatus = async (req, res) => {
             order.stockDeducted = true;
         }
 
-        // If status is updated to cancelled AND stock was previously deducted
-        if (status === 'cancelled' && order.stockDeducted) {
+        // If status is updated to cancelled/pending AND stock was previously deducted
+        if (allowedRestoreStatuses.includes(status) && order.stockDeducted) {
             for (let item of order.items) {
                 const product = await Product.findById(item.productId);
                 if (product) {
@@ -81,6 +84,15 @@ const updateOrderStatus = async (req, res) => {
                     }
                     await product.save();
                 }
+            }
+            // Remove the sales logs from PostgreSQL since the order is no longer in completed state
+            const prisma = require('../config/prismaClient');
+            try {
+                await prisma.salesLog.deleteMany({
+                    where: { orderId: order._id.toString() }
+                });
+            } catch (err) {
+                console.error('Error deleting sales logs:', err);
             }
             order.stockDeducted = false;
         }

@@ -146,6 +146,40 @@
             font-weight: 800;
             color: var(--text);
         }
+        @media (max-width: 768px) {
+            .status-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            .order-id-title {
+                font-size: 1.1rem !important;
+                word-break: break-all !important;
+                white-space: normal !important;
+            }
+            .tracking-card {
+                padding: 16px !important;
+            }
+            .progress-steps {
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 20px !important;
+                margin: 20px 0 !important;
+            }
+            .progress-line-bg, .progress-line-fill {
+                display: none !important;
+            }
+            .step-item {
+                flex-direction: row !important;
+                gap: 12px !important;
+                width: 100% !important;
+                align-items: center !important;
+                justify-content: flex-start !important;
+            }
+            .step-label {
+                margin-top: 0 !important;
+            }
+        }
     </style>
 </head>
 <body>

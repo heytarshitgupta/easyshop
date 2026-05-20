@@ -120,7 +120,7 @@ const addToCart = async (req, res) => {
         }
 
         await cart.save();
-        res.redirect(`/shop/${username}/cart`);
+        res.redirect(req.headers.referer || `/shop/${username}`);
     } catch (err) {
         console.error(err);
         res.status(500).json({ message: 'Server Error' });

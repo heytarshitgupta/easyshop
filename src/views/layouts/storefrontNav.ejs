@@ -36,7 +36,58 @@
     </div>
 </nav>
 
+<% if (resolvedCartCount > 0) { %>
+    <a href="/shop/<%= shop.username %>/cart" class="c-floating-cart-btn" id="floatingCartFab" title="View Shopping Cart">
+        <span>🛒</span>
+        <span class="count"><%= resolvedCartCount %></span>
+        <span class="text">View Cart</span>
+    </a>
+<% } %>
+
 <style>
+    /* Floating Cart Action Button */
+    .c-floating-cart-btn {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        color: white !important;
+        padding: 10px 18px;
+        border-radius: 100px;
+        text-decoration: none !important;
+        font-weight: 800;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 8px 24px rgba(108,99,255,0.4);
+        z-index: 999;
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: 1px solid rgba(255,255,255,0.25);
+    }
+    .c-floating-cart-btn:hover {
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: 0 12px 30px rgba(108,99,255,0.5);
+    }
+    .c-floating-cart-btn .count {
+        background: white;
+        color: var(--primary);
+        font-size: 0.72rem;
+        padding: 2px 7px;
+        border-radius: 20px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        height: 18px;
+    }
+    .c-floating-cart-btn .text {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
     .c-nav-desktop-links {
         display: flex;
         align-items: center;
