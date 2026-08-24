@@ -25,7 +25,10 @@ const postRegister = async (req, res) => {
 
         await customer.save();
         req.session.customerId = customer._id;
-        res.redirect('/customer/dashboard');
+        req.session.save((err) => {
+            if (err) console.error('Session save error:', err);
+            res.redirect('/customer/dashboard');
+        });
     } catch (err) {
         console.error(err);
         res.render('customer/register', { error: 'Registration failed.' });
@@ -60,7 +63,10 @@ const postLogin = async (req, res) => {
         const returnTo = req.session.returnTo || '/customer/dashboard';
         delete req.session.returnTo;
         
-        res.redirect(returnTo);
+        req.session.save((err) => {
+            if (err) console.error('Session save error:', err);
+            res.redirect(returnTo);
+        });
     } catch (err) {
         console.error(err);
         res.render('customer/login', { error: 'Login failed.' });
